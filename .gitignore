@@ -10,4 +10,4 @@ frontend/dist/
 .DS_Store
 Thumbs.db
 *.zip
-_build_day81.py
+_upgrade_day81_pro.py
