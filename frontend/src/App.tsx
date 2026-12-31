@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+﻿import React, { useEffect, useState } from 'react'
 import { AuditDashboard } from './components/AuditDashboard'
 import { CameraIcon, FilmIcon, ImageIcon, ShieldCheckIcon } from './components/Icons'
 import { ImageInspector } from './components/ImageInspector'
@@ -53,7 +53,7 @@ export default function App() {
           <div className="kpi-card">
             <div className="kpi-label">Champion Architecture</div>
             <div className="kpi-val" style={{ fontSize: 19 }}>{meta?.metadata?.champion_model ?? 'mobilenet_v3_small'}</div>
-            <div className="kpi-sub">PyTorch -> ONNX Opset {ov?.opset_version ?? 17}</div>
+            <div className="kpi-sub">PyTorch &rarr; ONNX Opset {ov?.opset_version ?? 17}</div>
           </div>
           <div className="kpi-card">
             <div className="kpi-label">Held-Out Test Macro-F1</div>
