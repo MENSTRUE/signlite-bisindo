@@ -1,0 +1,15 @@
+{
+  "corrupt_images_dropped": 0,
+  "raw_valid_primary_images": 12120,
+  "exact_md5_duplicates_removed": 1514,
+  "unique_primary_images": 10606,
+  "num_classes": 26,
+  "splits": {
+    "train": 7424,
+    "val": 1591,
+    "test": 1591
+  },
+  "cross_split_md5_overlap": 0,
+  "verified_disjoint": true,
+  "sibi_excluded_from_bisindo_training": true
+}

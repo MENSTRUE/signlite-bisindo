@@ -1,0 +1,8 @@
+{
+  "selection_metric": "val_macro_f1",
+  "tie_breaker": "val_accuracy",
+  "champion_model": "mobilenet_v3_small",
+  "champion_val_macro_f1": 0.9993627050799253,
+  "champion_val_accuracy": 0.9993714644877436,
+  "champion_val_balanced_acc": 0.9993368700265252
+}

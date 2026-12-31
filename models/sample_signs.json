@@ -1,0 +1,50 @@
+[
+  {
+    "id": "SIGN-81-001",
+    "true_label": "A",
+    "source": "dataset_81_1",
+    "image_file": "models/sample_images/sample_01_A.jpg"
+  },
+  {
+    "id": "SIGN-81-002",
+    "true_label": "D",
+    "source": "dataset_81_1",
+    "image_file": "models/sample_images/sample_02_D.jpg"
+  },
+  {
+    "id": "SIGN-81-003",
+    "true_label": "G",
+    "source": "dataset_81_2",
+    "image_file": "models/sample_images/sample_03_G.jpg"
+  },
+  {
+    "id": "SIGN-81-004",
+    "true_label": "J",
+    "source": "dataset_81_1",
+    "image_file": "models/sample_images/sample_04_J.jpg"
+  },
+  {
+    "id": "SIGN-81-005",
+    "true_label": "M",
+    "source": "dataset_81_1",
+    "image_file": "models/sample_images/sample_05_M.jpg"
+  },
+  {
+    "id": "SIGN-81-006",
+    "true_label": "P",
+    "source": "dataset_81_1",
+    "image_file": "models/sample_images/sample_06_P.jpg"
+  },
+  {
+    "id": "SIGN-81-007",
+    "true_label": "S",
+    "source": "dataset_81_1",
+    "image_file": "models/sample_images/sample_07_S.jpg"
+  },
+  {
+    "id": "SIGN-81-008",
+    "true_label": "V",
+    "source": "dataset_81_1",
+    "image_file": "models/sample_images/sample_08_V.jpg"
+  }
+]

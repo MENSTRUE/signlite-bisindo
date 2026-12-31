@@ -1,0 +1,10 @@
+{
+  "champion_model": "mobilenet_v3_small",
+  "test_samples": 1591,
+  "macro_f1": 0.9987365018652714,
+  "macro_f1_ci95_low": 0.9966457178034855,
+  "macro_f1_ci95_high": 1.0,
+  "accuracy": 0.9987429289754871,
+  "balanced_accuracy": 0.9987263694160246,
+  "top3_accuracy": 1.0
+}

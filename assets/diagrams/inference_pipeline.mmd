@@ -1,0 +1,6 @@
+flowchart LR
+  A[Live Webcam / Video / Photo] --> B[React + TS SignLite Studio :5173]
+  B -->|Frame JPEG / Base64 / WS| C[FastAPI Backend :8000]
+  C --> D[RGB Resize 224x224 + ImageNet Normalize]
+  D --> E[ONNX Runtime CPU: signlite_bisindo.onnx -> 26-Class Softmax]
+  E --> F[Temporal Majority Buffer + Confidence Floor -> Text Transcript & Local TTS]

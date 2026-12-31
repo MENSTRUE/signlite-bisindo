@@ -1,0 +1,62 @@
+{
+  "policy_version": "1.0",
+  "input_modes": [
+    "live_webcam",
+    "video_upload",
+    "image_upload"
+  ],
+  "preprocessing": {
+    "img_size": 224,
+    "color_space": "RGB",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "mirror_webcam_display_only": true,
+    "mirror_model_input": false
+  },
+  "temporal_smoothing": {
+    "window_frames": 7,
+    "min_consistent_votes": 4,
+    "confidence_floor": 0.65,
+    "append_letter_cooldown_ms": 1200
+  },
+  "tts_templates": {
+    "id": "Huruf {label}",
+    "en": "Letter {label}"
+  },
+  "classes": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "S",
+    "T",
+    "U",
+    "V",
+    "W",
+    "X",
+    "Y",
+    "Z"
+  ]
+}

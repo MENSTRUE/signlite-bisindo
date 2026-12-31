@@ -1,0 +1,13 @@
+.venv/
+.venv_dl/
+__pycache__/
+*.pyc
+.pytest_cache/
+models/*.pt
+*.pth
+frontend/node_modules/
+frontend/dist/
+.DS_Store
+Thumbs.db
+*.zip
+_build_day81.py

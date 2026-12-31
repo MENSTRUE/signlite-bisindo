@@ -1,0 +1,3 @@
+image,source,true_label,pred_label,confidence
+rotate119.jpg,dataset_81_1,U,V,0.5295
+rotate123.jpg,dataset_81_1,J,R,0.2493

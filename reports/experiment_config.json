@@ -1,0 +1,34 @@
+{
+  "project": "Day 81 \u2014 SignLite BISINDO",
+  "seed": 42,
+  "img_size": 224,
+  "batch_size": 64,
+  "horizontal_flip_disabled_for_chirality": true,
+  "kaggle_input_path": "/kaggle/input/datasets/loliwibu/day-81-dataset/day81_signlite_bisindo",
+  "upstream_sources": {
+    "dataset_81_1": {
+      "name": "Indonesian Sign Language (BISINDO) \u2014 Agung Ma'ruf",
+      "role": "primary_training_bisindo",
+      "url": "https://www.kaggle.com/datasets/agungmrf/indonesian-sign-language-bisindo",
+      "sign_system": "BISINDO (2-hand)"
+    },
+    "dataset_81_2": {
+      "name": "Abjad Bahasa Isyarat Indonesia (BISINDO) \u2014 Meisya Vira",
+      "role": "primary_training_bisindo",
+      "url": "https://www.kaggle.com/datasets/meisyavira/abjad-bahasa-isyarat-indonesia-bisindo",
+      "sign_system": "BISINDO (2-hand)"
+    },
+    "dataset_81_3": {
+      "name": "LEMLITBANG SIBI Alphabets (CC BY 4.0)",
+      "role": "secondary_audited_only_sibi",
+      "url": "https://www.kaggle.com/datasets/mlanangafkaar/datasets-lemlitbang-sibi-alphabets",
+      "sign_system": "SIBI (1-hand)"
+    },
+    "dataset_81_4": {
+      "name": "Combined SIBI Dataset",
+      "role": "secondary_audited_only_sibi",
+      "url": "https://www.kaggle.com/datasets/alfarizy29/combined-sibi-dataset",
+      "sign_system": "SIBI (1-hand)"
+    }
+  }
+}

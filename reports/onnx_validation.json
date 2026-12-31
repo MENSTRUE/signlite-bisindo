@@ -1,0 +1,11 @@
+{
+  "onnx_file": "models/signlite_bisindo.onnx",
+  "ir_version": 8,
+  "opset_version": 17,
+  "file_size_mb": 5.9,
+  "max_abs_diff": 8.344650268554688e-06,
+  "parity_passed": true,
+  "median_latency_ms_cpu": 1.59,
+  "p95_latency_ms_cpu": 1.769,
+  "estimated_cpu_fps": 629.1
+}
