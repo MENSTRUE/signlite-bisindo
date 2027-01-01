@@ -1,7 +1,9 @@
 # Backend AGENTS.md
 
-- Entrypoint is strictly `backend.app.main:app` (never place active API routes outside `backend/app/api/routes/`).
-- Keep ONNX session loading and preprocessing isolated in `backend/app/inference/onnx_engine.py`.
-- Never flip or mirror model input frames in `preprocess()`; two-hand BISINDO signs are chirality-sensitive.
-- Always clean up temporary uploaded video files in `finally` blocks.
-- Run `python -m pytest -v` after any modification under `backend/`.
+Aturan teknis khusus komponen `backend/` (melengkapi [`../AGENTS.md`](../AGENTS.md)):
+1. **Entrypoint Tetap:** Aplikasi ASGI utama adalah `backend.app.main:app`. Dilarang menaruh route baru langsung di `backend/main.py` (struktur lama) atau di luar `backend/app/api/routes/`.
+2. **Isolasi Inferensi:** Seluruh interaksi `onnxruntime.InferenceSession` dan *preprocessing* Pillow/NumPy wajib berada di `backend/app/inference/onnx_engine.py`.
+3. **Kiralitas BISINDO:** Dilarang keras menambahkan *horizontal flip* pada `preprocess()`.
+4. **Higienitas File Sementara:** Setiap pemrosesan file video/media wajib membungkus penghapusan berkas sementara di blok `try ... finally`.
+5. **Kontrak Skema:** Setiap perubahan di `backend/app/schemas/prediction.py` wajib diperbarui pada `frontend/src/types/api.ts` dan diuji di `backend/tests/test_api.py`.
+6. **Validasi Wajib:** Jalankan `python -m pytest -v` dari root proyek sebelum commit.

@@ -1,116 +1,223 @@
 # SignLite BISINDO — Real-Time Indonesian Sign Language Alphabet Studio (Day 81 / 100)
 
-> **100 Days of Projects — Day 81/100** | **Domain:** Computer Vision & Accessibility | **Status:** Research Prototype (Verified ONNX CPU Pipeline + Full-Stack Local Studio)
+> **100 Days of Projects — Day 81/100** | **Domain:** Computer Vision & Accessibility  
+> **Status:** Research Prototype (Pipeline ONNX CPU Terverifikasi + Aplikasi Web Lokal Berjalan)  
+> **Bahasa Dokumentasi:** Bahasa Indonesia (Utama) · [Dokumentasi Detail ID](docs/id/README.md) · [Detailed Docs EN](docs/en/README.md) · [Indeks Docs](docs/README.md)  
+> **Repository Proyek:** `https://github.com/MENSTRUE/signlite-bisindo.git`  
+> **Standar Dokumentasi:** `https://github.com/MENSTRUE/documentation` (`prompts/MASTER_PROMPT_DOKUMENTASI.md`)
 
 ---
 
-## 1. Project Overview
-**SignLite BISINDO** is an end-to-end computer vision system and local full-stack web studio for recognizing the **26-letter Indonesian Sign Language (BISINDO) alphabet (`A–Z`)** in real time on standard CPU hardware via **ONNX Runtime (`opset 17`)**. The project pairs a reproducible, zero-leakage Kaggle GPU training pipeline with a modular **FastAPI** inference service (REST + WebSocket) and a **React + TypeScript** studio supporting Live Webcam streaming, Image Upload & Held-Out Sample verification, Video Decoding, local Web Speech TTS, and an interactive Model & Data Audit dashboard.
+## 1. Identitas Proyek
+- **Nama Proyek:** SignLite BISINDO (`signlite-bisindo`)
+- **Batch / Hari:** Day 81 dari 100 Days of Projects
+- **Tugas Machine Learning:** Klasifikasi Citra 26-Kelas Abjad BISINDO (`A–Z`, *single-label classification*)
+- **Model Champion:** `mobilenet_v3_small` (PyTorch transfer learning -> ONNX Runtime CPU Opset 17, `5.9 MB`)
+- **Stack Aplikasi:** FastAPI + WebSockets + ONNX Runtime CPU (`backend/app/`) · React 18 + TypeScript + Vite (`frontend/`)
+- **Lisensi Kode:** MIT License ([`LICENSE`](LICENSE))
 
-## 2. Problem Statement
-Deaf and hard-of-hearing communities in Indonesia primarily communicate using **BISINDO** (*Bahasa Isyarat Indonesia*), a natural two-hand sign language distinct from **SIBI** (*Sistem Isyarat Bahasa Indonesia*, a one-hand standardized system). Many public sign-language demos either mix BISINDO and SIBI labels together—corrupting gesture semantics—or rely on heavy GPU-only models that cannot run locally on consumer laptops.
+## 2. Gambaran Umum Profesional
+**SignLite BISINDO** adalah sistem *computer vision* end-to-end dan studio web lokal untuk mengenali **26 huruf abjad Bahasa Isyarat Indonesia (BISINDO, `A–Z`)** secara *real-time* di CPU standar tanpa memerlukan GPU lokal. Proyek ini menggabungkan pipeline eksperimen Kaggle GPU yang dapat direproduksi (`notebooks/day81_signlite_bisindo.ipynb`), audit pemisahan semantik BISINDO vs SIBI, deduplikasi MD5 *zero-leakage*, ekspor ONNX Runtime CPU terverifikasi paritas numerik, layanan backend modular FastAPI (REST + WebSocket), serta antarmuka React/TypeScript dengan *temporal majority smoothing* dan *Text-to-Speech* (TTS) lokal di browser.
 
-## 3. Objectives and Scope
-- **Curate & Audit Semantically Pure Data:** Train exclusively on two-hand BISINDO datasets while auditing one-hand SIBI datasets separately without label contamination.
-- **Guarantee Zero Exact-Duplicate Leakage:** Deduplicate images via MD5 hashing prior to stratified train/validation/test splitting.
-- **Benchmark Multiple Model Families Fairly:** Compare majority baseline, classical CV, custom CNN, and pretrained transfer-learning backbones strictly on the validation split.
-- **Deliver Lightweight CPU Inference:** Export the validation-selected champion to ONNX Runtime CPU with verified numerical parity and sub-5 ms per-frame latency.
-- **Provide a Functional Full-Stack Studio:** Connect a real FastAPI ONNX backend to a React/TypeScript frontend with temporal smoothing and local TTS.
+## 3. Ringkasan Eksekutif
+- **Kemurnian Semantik Data:** Hanya dua dataset BISINDO (2-tangan) yang dipakai untuk training (`12,120` foto mentah -> `10,606` foto unik setelah membuang `1,514` duplikat MD5 eksak). Dua dataset SIBI (1-tangan, `4,195` foto berlabel A–Z) diaudit terpisah dan **tidak dicampur** ke training agar gestur tidak saling bertabrakan.
+- **Performa Held-Out Test (`n = 1,591`, dievaluasi 1 kali):** `mobilenet_v3_small` mencapai **99,87% Macro-F1** (95% Bootstrap CI: `99,66% – 100,00%`), **99,87% Accuracy**, **99,87% Balanced Accuracy**, dan **100,00% Top-3 Accuracy** (hanya 2 salah klasifikasi dari 1.591 gambar).
+- **Performa Runtime CPU (`models/signlite_bisindo.onnx`):** Ukuran `5,9 MB`, paritas numerik terhadap PyTorch `max_abs_diff = 8,34e-06` (`parity_passed: true`), latensi median **`1,59 ms`** di CPU Kaggle (~`629,1 FPS`) dan **`2,034 ms`** saat *warm-up* pada pengujian lokal Windows.
+- **Catatan Keterbatasan Jujur:** Dataset publik BISINDO didominasi foto *close-up* tangan berlatar seragam. Pada *live webcam* ruangan baru (*domain shift*), kestabilan prediksi lebih rendah dibandingkan angka uji *held-out*—ditangani sebagian oleh panduan ROI dan *temporal smoothing*, namun memerlukan tahap detektor tangan khusus untuk reliabilitas produksi.
 
-## 4. Before–Now–Next
-- **Before:** Raw Kaggle BISINDO/SIBI archives contained exact duplicates (1,514 files across primary BISINDO folders) and mixed one-hand/two-hand conventions with no unified CPU serving app.
-- **Now:** MD5-deduplicated 26-class BISINDO pipeline (`mobilenet_v3_small` locked at **99.87% Held-Out Macro-F1**, **1.59 ms** median ONNX CPU latency), modular FastAPI (`backend/app/`) with WebSocket streaming + pytest suite, and 4-tab React/TS Studio (`frontend/`).
-- **Next:** Integrate a real-time hand/ROI detector (e.g., MediaPipe Hands or lightweight YOLO hand cropper) before the classifier to reduce background domain shift on unseen webcam environments, and expand from static alphabet fingerspelling to dynamic word-level BISINDO gestures.
+## 4. Pernyataan Masalah Dunia Nyata
+Komunitas Tuli di Indonesia mayoritas berkomunikasi menggunakan **BISINDO** (*Bahasa Isyarat Indonesia*), bahasa isyarat alami berbasis dua tangan yang berbeda struktur visualnya dari **SIBI** (*Sistem Isyarat Bahasa Indonesia*, satu tangan). Dua hambatan teknis umum pada prototipe pengenalan isyarat publik adalah:
+1. **Kontaminasi Label:** Mencampur dataset BISINDO dan SIBI dalam satu kelas huruf sehingga model kebingungan membedakan gestur 1-tangan vs 2-tangan.
+2. **Ketergantungan GPU & Cloud:** Model berat yang membutuhkan server GPU atau mengirim video wajah/tangan pengguna ke API eksternal, menimbulkan kendala privasi dan biaya akses.
 
-## 5. Dataset Sources and Provenance
-All four upstream Kaggle datasets were curated into `/kaggle/input/datasets/loliwibu/day-81-dataset/day81_signlite_bisindo` and audited in `reports/auxiliary_sources_audit.json`:
+## 5. Pengguna Target dan Kasus Penggunaan
+- **Pembelajar Bahasa Isyarat & Edukator:** Berlatih mengeja abjad BISINDO (`A–Z`) dengan umpan balik probabilitas Top-5 dan suara TTS lokal.
+- **Peneliti & Engineer Computer Vision:** Mempelajari alur audit kebocoran MD5, pemisahan semantik BISINDO/SIBI, ekspor ONNX CPU Opset 17, dan integrasi WebSocket FastAPI–React.
+- **Evaluator Portofolio:** Memverifikasi sampel uji *held-out* secara langsung (`1-Click Verification`) beserta laporan audit asli di dashboard aplikasi.
 
-| Source Folder | Role | Upstream Dataset | Sign System | Raw Files Audited |
-| :--- | :--- | :--- | :--- | :---: |
-| `dataset_81_1` | Primary Train/Val/Test | [Indonesian Sign Language (BISINDO) — Agung Ma'ruf](https://www.kaggle.com/datasets/agungmrf/indonesian-sign-language-bisindo) | BISINDO (2-hand) | 11,470 (26 classes) |
-| `dataset_81_2` | Primary Train/Val/Test | [Abjad Bahasa Isyarat Indonesia (BISINDO) — Meisya Vira](https://www.kaggle.com/datasets/meisyavira/abjad-bahasa-isyarat-indonesia-bisindo) | BISINDO (2-hand) | 650 (26 classes) |
-| `dataset_81_3` | Secondary Audited Only | [LEMLITBANG SIBI Alphabets (CC BY 4.0)](https://www.kaggle.com/datasets/mlanangafkaar/datasets-lemlitbang-sibi-alphabets) | SIBI (1-hand, excluded) | 1,884 (1,832 A–Z) |
-| `dataset_81_4` | Secondary Audited Only | [Combined SIBI Dataset](https://www.kaggle.com/datasets/alfarizy29/combined-sibi-dataset) | SIBI (1-hand, excluded) | 2,363 (26 classes) |
+## 6. Tujuan dan Pertanyaan Penelitian
+1. Apakah deduplikasi MD5 ketat dan pemisahan dataset SIBI dari BISINDO menghasilkan pipeline klasifikasi 26 huruf yang dapat diaudit tanpa kebocoran duplikat eksak?
+2. Seberapa besar keunggulan *transfer learning* ringan (`mobilenet_v3_small`, `resnet18_transfer`) dibandingkan *classical CV* (`rgb_patch_logreg`) dan CNN dari nol (`custom_light_cnn`) pada data BISINDO?
+3. Apakah ekspor ONNX Opset 17 di CPU mampu mempertahankan paritas numerik `< 1e-4` sekaligus latensi inferensi `< 5 ms/frame`?
 
-No raw datasets are committed to this repository (see `reports/dataset_audit.json`).
+## 7. Ruang Lingkup dan Non-Goals
+- **Masuk Ruang Lingkup (In-Scope):** Klasifikasi statis 26 abjad BISINDO (`A–Z`), ekspor ONNX CPU, inferensi lokal (Live Webcam, Image Upload, Held-Out Samples, Video Upload), *temporal smoothing* deterministik, TTS browser lokal, dan audit dokumentasi lengkap.
+- **Di Luar Ruang Lingkup (Non-Goals):** Penerjemahan kalimat BISINDO dinamis/berkelanjutan, dukungan abjad SIBI 1-tangan, deteksi *keypoint* kerangka tangan (MediaPipe), serta sertifikasi perangkat medis/aksesibilitas klinis.
 
-## 6. Dataset Audit
-- **Raw Primary BISINDO Images:** `12,120` images across all 26 alphabet classes (`A–Z`).
-- **Corrupt / Unreadable Images Dropped:** `0`.
-- **Exact MD5 Duplicates Removed:** `1,514`.
-- **Final Unique Primary BISINDO Dataset:** **`10,606` unique images** (`reports/leakage_audit.json`).
-- **Secondary SIBI Audited (Excluded from BISINDO Training):** `4,195` A–Z labeled images kept strictly out of training/evaluation to preserve two-hand BISINDO label semantics.
+## 8. Before–Now–Next
+- **Before (Kondisi Awal):** Empat arsip mentah Kaggle (BISINDO + SIBI) memiliki `1,514` duplikat eksak pada folder utama, tanpa audit semantik, tanpa benchmark pembanding, dan tanpa aplikasi inferensi CPU lokal.
+- **Now (Kondisi Terverifikasi Saat Ini):** Pipeline Kaggle selesai (`mobilenet_v3_small` **99,87% Held-Out Macro-F1**, ONNX CPU `5,9 MB` paritas `8,34e-06`), struktur repository selaras **FIXED STANDARD** (`backend/app/`, `frontend/src/`, `docs/id/`, `docs/en/`), `pytest -v` lulus (`2 passed`), `npm run build` lulus (`0 error`), dan UI lokal terverifikasi aktif di `http://localhost:5173/`.
+- **Next (Prioritas Berikutnya):** Menambahkan tahap detektor/crop tangan otomatis (MediaPipe Hands / YOLO-Hand) sebelum klasifikasi untuk menekan *domain shift* webcam, menambahkan uji otomatis `pytest` untuk `/api/predict/video` dan `/ws/live`, serta mengumpulkan klip uji multi-ruangan dengan *signer-ID group split*.
 
-## 7. Label and Class Definitions
-- **Task:** 26-class single-label image classification (`A` through `Z`, index `0` to `25` in alphabetical order).
-- **Order Lock:** Preserved identically across PyTorch training, ONNX export, `models/model_metadata.json`, `models/gesture_policy.json`, and FastAPI inference.
+## 9. Status Implementasi Saat Ini
+| Komponen / Fitur | Status | Bukti Verifikasi |
+| :--- | :--- | :--- |
+| Pipeline Training, Audit & ONNX Export (`notebooks/day81_signlite_bisindo.ipynb`) | **Selesai & Terverifikasi** | Log eksekusi Kaggle GPU T4 + 34 file dalam `day81_signlite_bisindo_artifacts.zip` (`52,46 MB`) |
+| Backend REST API (`/api/health`, `/api/metadata`, `/api/reports`, `/api/predict/image`, `/api/predict/sample/{id}`) | **Berjalan & Teruji Otomatis** | `pytest -v` (`2 passed`) + verifikasi browser lokal (`API ONLINE · 2.034 ms`, sampel `D` & `G` `EXACT MATCH`) |
+| Frontend 4-Tab Studio (`frontend/src/pages/`) | **Berjalan & Teruji Build** | `npm run build` (`tsc -b && vite build` 0 error) + tangkapan layar aplikasi berjalan |
+| Live Webcam WebSocket (`WS /ws/live`) + Fallback `/api/predict/frame` | **Diimplementasikan (Kendala Domain Shift)** | Jalan di browser; akurasi di ruangan baru belum setabil sampel *close-up* |
+| Video Batch Decoder (`POST /api/predict/video`) | **Diimplementasikan — Belum Diuji E2E** | Kode tervalidasi sintaks/skema; belum ada pengujian *pytest* atau uji klip `.mp4` BISINDO nyata |
+| Local Web Speech TTS (`useSpeech.ts`) | **Diimplementasikan — Bergantung Browser/OS** | Menggunakan `window.speechSynthesis` lokal (`id-ID` / `en-US`) |
+| Deployment Cloud / HTTPS / Docker | **Direncanakan (Belum Diimplementasikan)** | Baru tersedia panduan konfigurasi di [`docs/id/deployment.md`](docs/id/deployment.md) |
 
-## 8. Data Split
-Stratified **70% / 15% / 15%** split (`SEED = 42`) applied **after** MD5 deduplication (`reports/split_summary.csv`):
+## 10. Fitur Utama dan Kematangan Fitur
+1. **ONNX Runtime CPU Engine (`backend/app/inference/onnx_engine.py`):** *Warm-up* otomatis saat *startup*, *preprocessing chirality-safe* (tanpa *horizontal flip*), output Top-5 probabilitas, *Top-1/Top-2 margin*, dan *normalized Shannon entropy*. *(Matang — Terverifikasi)*
+2. **Held-Out Sample 1-Click Inspector (`ImageInspectorPage.tsx`):** Memverifikasi 8 sampel asli dari *held-out test set* dengan badge `EXACT MATCH / MISMATCH` serta unggah foto *drag-and-drop*. *(Matang — Terverifikasi)*
+3. **Model & Data Audit Dashboard (`AuditDashboardPage.tsx`):** Menampilkan data langsung dari `reports/` (deduplikasi MD5, tabel 5 model, F1 per huruf A–Z, tautan sumber Kaggle, dan 3 plot evaluasi). *(Matang — Terverifikasi)*
+4. **Live Webcam Stream & 26-Class Activation Matrix (`WebcamStudioPage.tsx`):** Stream WebSocket dengan panduan ROI 76%, kontrol *Confidence Floor* & *Cooldown*, *Temporal Stability Lock*, dan ekspor transkrip `.txt`. *(Prototipe — Terpengaruh Domain Shift)*
+5. **Video Batch Decoder (`VideoAnalyzerPage.tsx`):** Ekstraksi *keyframe* via OpenCV + *temporal smoothing* menjadi transkrip huruf. *(Prototipe — Belum Diuji Klip Nyata)*
 
-| Split | Images | Proportion | Cross-Split MD5 Overlap |
+## 11. Arsitektur Sistem
+```mermaid
+flowchart LR
+  A[Live Webcam / Video / Image Upload] --> B[React + TypeScript Studio :5173]
+  B -->|WS /ws/live atau REST /api/predict/*| C[FastAPI Modular Backend :8000]
+  C --> D[Chirality-Safe Preprocessor: EXIF -> RGB -> Optional ROI 76% -> 224x224 ImageNet Norm]
+  D --> E[ONNX Runtime CPU: models/signlite_bisindo.onnx -> 26-Class Softmax + Margin + Entropy]
+  E --> F[Deterministic TemporalSmoother: 7-Frame Window, >=4 Votes, Conf >=0.65, 1200ms Cooldown]
+  F --> G[Spelled Transcript + Local Browser Web Speech TTS]
+```
+Diagram sumber: [`assets/diagrams/inference_pipeline.mmd`](assets/diagrams/inference_pipeline.mmd). Detail teknis: [`docs/id/architecture.md`](docs/id/architecture.md).
+
+## 12. Alur Kerja End-to-End
+1. **Akuisisi & Audit Data (Kaggle):** Pemindaian 4 folder sumber -> pemisahan BISINDO vs SIBI -> verifikasi integritas PIL + hash MD5 -> penghapusan 1.514 duplikat -> *stratified split* 70/15/15.
+2. **Eksperimen & Seleksi Model:** Pelatihan 5 model pembanding -> kunci champion pada *Validation Macro-F1* (`mobilenet_v3_small`).
+3. **Evaluasi & Ekspor:** Uji 1 kali pada *Held-Out Test* (`n = 1,591`) -> ekspor ONNX Opset 17 -> uji paritas PyTorch vs ONNX (`max_abs_diff = 8,34e-06`) -> pengemasan ZIP + manifest SHA-256.
+4. **Layanan Lokal:** Ekstraksi artefak ke `models/`, `reports/`, `assets/` -> jalankan FastAPI (`backend.app.main:app`) + Vite Studio (`frontend/`) -> inferensi real-time sepenuhnya di CPU lokal tanpa training ulang.
+
+## 13. Sumber Dataset dan Provenance
+Keempat sumber dikurasi ke input Kaggle `/kaggle/input/datasets/loliwibu/day-81-dataset/day81_signlite_bisindo` dan dicatat di `reports/auxiliary_sources_audit.json` (detail lengkap di [`docs/id/dataset_provenance.md`](docs/id/dataset_provenance.md)):
+
+| Folder | Peran | Nama & Tautan Hulu Asli | Sistem Isyarat | Gambar Mentah | Berlabel A–Z |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| `dataset_81_1` | **Primary Train/Val/Test** | [Indonesian Sign Language (BISINDO) — Agung Ma'ruf](https://www.kaggle.com/datasets/agungmrf/indonesian-sign-language-bisindo) | BISINDO (2-tangan) | 11,470 | 11,470 (26 kelas) |
+| `dataset_81_2` | **Primary Train/Val/Test** | [Abjad Bahasa Isyarat Indonesia (BISINDO) — Meisya Vira](https://www.kaggle.com/datasets/meisyavira/abjad-bahasa-isyarat-indonesia-bisindo) | BISINDO (2-tangan) | 650 | 650 (26 kelas) |
+| `dataset_81_3` | **Secondary Audited Only** | [LEMLITBANG SIBI Alphabets](https://www.kaggle.com/datasets/mlanangafkaar/datasets-lemlitbang-sibi-alphabets) | SIBI (1-tangan, dikecualikan) | 1,884 | 1,832 (26 kelas) |
+| `dataset_81_4` | **Secondary Audited Only** | [Combined SIBI Dataset](https://www.kaggle.com/datasets/alfarizy29/combined-sibi-dataset) | SIBI (1-tangan, dikecualikan) | 2,363 | 2,363 (26 kelas) |
+
+**Penyimpanan Lokal & Cara Memperoleh Kembali:** Arsip mentah lokal disimpan di luar repository Git pada `D:\porto\100 day\datasets_cv\packed_zips\day81_signlite_bisindo.zip` (`27,922` file). Untuk memperoleh ulang dari nol, unduh keempat tautan Kaggle di atas (atau tambahkan input Kaggle `loliwibu/day-81-dataset` jika publik/milik pribadi).
+
+## 14. Lisensi Dataset dan Atribusi
+- `dataset_81_3` (LEMLITBANG SIBI Alphabets): **CC BY 4.0** (tercatat di notebook & metadata).
+- `dataset_81_1`, `dataset_81_2`, `dataset_81_4`: **[Belum Terverifikasi secara eksplisit pada log audit]** — nomor versi dataset, tanggal unduh pasti, dan tag lisensi Kaggle masing-masing wajib diverifikasi ulang langsung di halaman Kaggle sumber sebelum redistribusi komersial.
+- Tidak ada gambar dataset mentah yang dikomit ke repository Git ini (kecuali 8 sampel uji *held-out* berukuran `320x320` di `models/sample_images/` untuk demo verifikasi).
+
+## 15. Discovery dan Audit Dataset
+- Total gambar primer BISINDO terbaca: **`12,120`** (`26` kelas, `0` file rusak/korup).
+- Total gambar sekunder SIBI diaudit: **`4,195`** berlabel A–Z (dikeluarkan total dari training BISINDO).
+- Duplikat MD5 eksak yang dihapus pada primer BISINDO: **`1,514`** (`12,49%` dari data mentah).
+- Total gambar primer BISINDO unik akhir: **`10,606`** (`reports/leakage_audit.json`, `reports/dataset_audit.json`).
+
+## 16. Definisi Label dan Kelas
+- **26 Kelas Abjad BISINDO:** `["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]` dengan indeks `0`–`25`.
+- Urutan kelas dikunci identik di `models/model_metadata.json`, `models/gesture_policy.json`, dan `backend/app/services/prediction_service.py`.
+
+## 17. Pembersihan Data dan Preprocessing
+- **Verifikasi Integritas:** Setiap gambar dibuka dengan `PIL.Image.verify()` dan dihitung MD5-nya (`0` korup).
+- **Normalisasi Orientasi & Warna:** `ImageOps.exif_transpose(im).convert("RGB")`.
+- **Transformasi Evaluasi & Inferensi:** Resize bilinear ke `224x224` -> skala `[0, 1]` -> normalisasi ImageNet (`mean=[0.485, 0.456, 0.406]`, `std=[0.229, 0.224, 0.225]`) -> tensor `NCHW float32`.
+- **Augmentasi Training (Chirality-Safe):** `RandomResizedCrop(224, scale=(0.78, 1.0), ratio=(0.85, 1.15))`, `RandomRotation(12°)`, `ColorJitter(0.25, 0.25, 0.20, 0.04)`. **`RandomHorizontalFlip` dinonaktifkan** demi mempertahankan kiralitas isyarat dua tangan BISINDO.
+
+## 18. Pembagian Dataset dan Distribusi Sampel
+Split terstratifikasi **70% / 15% / 15%** (`SEED = 42`) dilakukan **setelah** deduplikasi MD5 (`reports/split_summary.csv`):
+
+| Split | Jumlah Gambar | Persentase | Overlap MD5 Lintas Split |
 | :--- | :---: | :---: | :---: |
-| Train | 7,424 | 70.0% | 0 |
-| Validation | 1,591 | 15.0% | 0 |
-| Held-Out Test | 1,591 | 15.0% | 0 |
-| **Total Unique** | **10,606** | **100.0%** | **0 (`verified_disjoint: true`)** |
+| Train | 7,424 | 70,00% | 0 |
+| Validation | 1,591 | 15,00% | 0 |
+| Held-Out Test | 1,591 | 15,00% | 0 |
+| **Total Unik** | **10,606** | **100,00%** | **0 (`verified_disjoint: true`)** |
 
-## 9. Leakage Prevention and Limitations
-- **What Is Prevented:** Exact byte-level duplicate leakage is completely eliminated (`cross_split_md5_overlap = 0`), and validation selection is strictly separated from held-out test evaluation (tested once).
-- **Honest Limitation (Near-Duplicate / Session Leakage):** Upstream BISINDO datasets do not provide signer-ID or recording-session metadata and contain sequential video frames captured under similar lighting and backgrounds. Consequently, visually near-identical adjacent frames can appear across splits—evidenced by the simple 16x16 classical baseline (`rgb_patch_logreg`) reaching 74.91% Val Macro-F1. Held-out test metrics therefore reflect in-domain performance rather than guaranteed cross-room webcam accuracy.
+*Catatan:* Distribusi jumlah gambar eksak per huruf (A–Z) tersimpan di file lokal `reports/split_summary.csv` dan `reports/dataset_audit.json`.
 
-## 10. Methodology and Model Architecture
-- **Preprocessing:** EXIF orientation transpose -> RGB conversion -> resize `224x224` -> ImageNet normalization (`mean=[0.485, 0.456, 0.406]`, `std=[0.229, 0.224, 0.225]`).
-- **Chirality-Safe Augmentation:** `RandomResizedCrop(scale=0.78–1.0)`, `RandomRotation(±12°)`, and `ColorJitter`. **`RandomHorizontalFlip` is explicitly disabled** because two-hand BISINDO gestures are left/right chirality-sensitive.
-- **Loss & Optimization:** Inverse-frequency class-weighted Cross-Entropy with `label_smoothing=0.05`, `AdamW`, cosine annealing LR schedule, and mixed-precision training (AMP) on Kaggle Tesla T4 GPU.
-- **Champion Architecture:** `mobilenet_v3_small` (pretrained ImageNet backbone with 26-class linear head), exported to **ONNX Opset 17** (`5.9 MB`).
-- **Deterministic Post-Processing Policy (`models/gesture_policy.json`):** Separated cleanly from ML weights; implements a sliding-window majority vote (`window_frames=7`, `min_consistent_votes=4`, `confidence_floor=0.65`, `cooldown=1200ms`) plus Indonesian/English TTS phrasing.
+## 19. Penilaian Duplikat dan Kebocoran Data
+- **Terverifikasi Bersih (Exact Duplicate):** `1,514` duplikat byte-level dihapus sebelum split; `cross_split_md5_overlap = 0`.
+- **Risiko Kebocoran Terbuka (Near-Duplicate / Session Leakage):** Dataset sumber tidak menyertakan metadata `signer_id` atau `session_id` dan mengandung frame video berurutan dengan pencahayaan/latar sangat mirip. Akibatnya, frame hampir identik secara visual berpotensi tersebar di train/val/test (terindikasi dari baseline klasik `rgb_patch_logreg` yang sudah meraih 74,91% Macro-F1). Risiko ini didokumentasikan secara transparan di [`docs/id/limitations.md`](docs/id/limitations.md).
 
-## 11. Experiment Design
-Five models spanning trivial, classical CV, from-scratch CNN, and pretrained transfer-learning families were benchmarked on the exact same 1,591-image validation split (`reports/validation_comparison.csv`):
+## 20. Arsitektur Model
+- **Champion:** `torchvision.models.mobilenet_v3_small` (bobot pretrained ImageNet, layer linear akhir diganti menjadi 26 kelas).
+- **Pembanding:** `resnet18_transfer` (pretrained ImageNet + Dropout `0.25`), `custom_light_cnn` (4 blok Conv2d-BatchNorm-SiLU `32->64->128->256` + AdaptiveAvgPool + Dropout `0.30`), `rgb_patch_logreg` (downsampled 16x16 RGB + histogram warna 3x16 bin + StandardScaler + LogisticRegression `C=0.5`), dan `baseline_majority`.
 
-| Rank | Model | Family | Val Macro-F1 | Val Accuracy | Val Balanced Acc |
-| :---: | :--- | :--- | :---: | :---: | :---: |
-| 1 | **`mobilenet_v3_small` (Champion)** | Transfer Learning | **99.94%** (`0.999363`) | **99.94%** (`0.999371`) | **99.93%** (`0.999337`) |
-| 2 | `resnet18_transfer` | Transfer Learning | 99.62% (`0.996247`) | 99.62% (`0.996229`) | 99.63% (`0.996276`) |
-| 3 | `rgb_patch_logreg` | Classical CV (16x16 RGB + Hist) | 74.91% (`0.749075`) | 74.92% (`0.749214`) | 74.87% (`0.748707`) |
-| 4 | `custom_light_cnn` | Custom 4-Block CNN (Scratch) | 67.04% (`0.670375`) | 66.81% (`0.668133`) | 66.72% (`0.667246`) |
-| 5 | `baseline_majority` | Trivial Majority Baseline | 0.33% (`0.003286`) | 4.46% (`0.044626`) | 3.85% (`0.038462`) |
+## 21. Desain Eksperimen dan Baseline
+Semua 5 model dievaluasi pada split validasi yang persis sama (`n = 1,591`). `baseline_majority` dan `rgb_patch_logreg` berfungsi sebagai batas bawah (*sanity check*) dan indikator tingkat kemiripan latar/warna dataset. Detail lengkap di [`docs/id/experiments.md`](docs/id/experiments.md).
 
-## 12. Champion Selection Logic
-Champion selection was locked strictly on **Validation Macro-F1** (tie-breaker: Validation Accuracy) among trainable deep models (`reports/validation_selection.json`). `mobilenet_v3_small` outperformed `resnet18_transfer` on validation Macro-F1 (`0.9994` vs `0.9962`) while being roughly 7x smaller and significantly faster on CPU, making it the optimal choice for real-time webcam inference.
+## 22. Konfigurasi Pelatihan
+- **Platform:** Kaggle Notebook, GPU Tesla T4 (`PyTorch 2.11.0+cu130`, `ONNX Runtime 1.32.0`).
+- **Seed & Determinisme:** `SEED = 42`, `torch.backends.cudnn.deterministic = True`, `benchmark = False`.
+- **Batch Size:** `64` · **Loss:** Class-weighted `CrossEntropyLoss` (`label_smoothing = 0.05`) · **Optimizer:** `AdamW(weight_decay = 1e-4)` · **Scheduler:** `CosineAnnealingLR` · **AMP:** Aktif (`GradScaler`).
+- **Epoch & LR:** `mobilenet_v3_small` (12 epoch, `lr=8e-4`), `resnet18_transfer` (10 epoch, `lr=4e-4`), `custom_light_cnn` (12 epoch, `lr=1.5e-3`).
 
-## 13. Held-Out Metrics
-Evaluated **once** on the 1,591 unseen held-out test images (`reports/test_metrics.json`, `reports/onnx_validation.json`):
+## 23. Logika Seleksi Champion
+Champion dikunci semata-mata pada **Validation Macro-F1** (dengan *tie-breaker* Validation Accuracy) di antara model *deep learning* (`reports/validation_selection.json`). `mobilenet_v3_small` unggul tertinggi pada Validation Macro-F1 (`0.999363` vs `resnet18_transfer` `0.996247`) sekaligus jauh lebih ringan (`5,9 MB`) untuk inferensi CPU *real-time*.
 
-| Evaluation Dimension | Metric | Verified Value |
-| :--- | :--- | :---: |
-| **Held-Out Classification** (`n = 1,591`) | Macro-F1 (95% Bootstrap CI, 300 resamples) | **99.87%** (`99.66% – 100.00%`) |
-| **Held-Out Classification** | Accuracy | **99.87%** (`0.998743`) |
-| **Held-Out Classification** | Balanced Accuracy | **99.87%** (`0.998726`) |
-| **Held-Out Classification** | Top-3 Accuracy | **100.00%** (`1.000000`) |
-| **ONNX CPU Export** (`opset 17`, `5.9 MB`) | Numerical Parity vs PyTorch (`max_abs_diff`) | **`8.34e-06`** (`parity_passed: true`) |
-| **ONNX CPU Runtime** | Median / p95 Single-Frame Latency | **`1.59 ms`** / **`1.77 ms`** (`~629.1 FPS`) |
+## 24. Metrik Validasi (`n = 1,591`)
+Sumber: `reports/validation_comparison.csv`
 
-| Dataset Overview | Learning Curves & Val Comparison | Held-Out Test Evaluation |
-| :---: | :---: | :---: |
-| ![Dataset Overview](assets/plots/01_dataset_overview.png) | ![Learning Curves](assets/plots/02_learning_curves.png) | ![Test Evaluation](assets/plots/03_test_evaluation.png) |
+| Peringkat | Model | Val Macro-F1 | Val Accuracy | Val Balanced Acc |
+| :---: | :--- | :---: | :---: | :---: |
+| 1 | **`mobilenet_v3_small` (Champion)** | **99,94%** (`0.999363`) | **99,94%** (`0.999371`) | **99,93%** (`0.999337`) |
+| 2 | `resnet18_transfer` | 99,62% (`0.996247`) | 99,62% (`0.996229`) | 99,63% (`0.996276`) |
+| 3 | `rgb_patch_logreg` | 74,91% (`0.749075`) | 74,92% (`0.749214`) | 74,87% (`0.748707`) |
+| 4 | `custom_light_cnn` | 67,04% (`0.670375`) | 66,81% (`0.668133`) | 66,72% (`0.667246`) |
+| 5 | `baseline_majority` | 0,33% (`0.003286`) | 4,46% (`0.044626`) | 3,85% (`0.038462`) |
 
-## 14. Results Interpretation
-- Pretrained ImageNet representations (`mobilenet_v3_small` and `resnet18_transfer`) dramatically outperform from-scratch CNN (`67.04%`) and classical pixel histograms (`74.91%`), misclassifying only 2 of 1,591 held-out images.
-- Numerical discrepancy between PyTorch FP32 and ONNX Runtime CPU (`8.34e-06`) is well below the `1e-4` threshold, confirming identical runtime predictions without requiring PyTorch in production.
+## 25. Metrik Final Held-Out Test (`n = 1,591`, Dievaluasi 1 Kali)
+Sumber: `reports/test_metrics.json` & `reports/onnx_validation.json`
 
-## 15. Known Limitations
-1. **Live Webcam Domain Shift:** Training images are predominantly tight close-ups of hands against uniform backgrounds. Full-frame laptop webcam scenes with complex backgrounds, varying skin tones, or low lighting experience noticeably lower raw accuracy than the 99.87% held-out benchmark.
-2. **Static Alphabet Only:** Covers static BISINDO fingerspelling (`A–Z`), not dynamic word-level signing or continuous sentence grammar.
-3. **No Dedicated Hand Detector Yet:** The current pipeline relies on a centered ROI guide box (`76%` square crop) rather than an automatic hand-localization stage.
-4. **SIBI Not Supported:** One-hand SIBI signs will not classify accurately because SIBI datasets were intentionally excluded.
+| Metrik | Nilai Terverifikasi |
+| :--- | :---: |
+| **Test Macro-F1** | **99,87%** (`0.998737`) |
+| **Test Macro-F1 95% Bootstrap CI** (300 resample) | **`99,66% – 100,00%`** (`0.996646 – 1.000000`) |
+| **Test Accuracy** | **99,87%** (`0.998743` · 1.589 benar / 2 salah) |
+| **Test Balanced Accuracy** | **99,87%** (`0.998726`) |
+| **Test Top-3 Accuracy** | **100,00%** (`1.000000`) |
+| **ONNX CPU Parity (`max_abs_diff`)** | **`8,34e-06`** (`parity_passed: true`) |
+| **ONNX CPU Latency (Kaggle / 50 runs)** | Median **`1,59 ms`** · p95 **`1,769 ms`** · **`~629,1 FPS`** |
 
-## 16. Claim Boundaries
-- **Verified:** Zero exact MD5 cross-split overlap, 99.87% held-out test Macro-F1, ONNX CPU parity (`8.34e-06`), FastAPI pytest suite (`test_api.py`), and live local full-stack execution on held-out samples.
-- **Not Claimed:** This is an educational/portfolio **research prototype**, not a certified assistive communication device or production-grade cross-environment sign translator. Real-world webcam accuracy in unseen rooms is NOT claimed to be 99.87%.
+## 26. Metrik Per-Kelas, Confusion Matrix & Visualisasi Aset Nyata
+Seluruh grafik berikut dihasilkan langsung oleh eksekusi nyata `notebooks/day81_signlite_bisindo.ipynb`:
 
-## 17. Repository Structure
+![Dataset Overview — Distribusi 26 Huruf BISINDO dan Kontribusi Sumber](assets/plots/01_dataset_overview.png)
+*Interpretasi:* Menampilkan sebaran 10.606 gambar unik lintas 26 kelas A–Z (kiri) dan dominasi kontribusi sumber primer `dataset_81_1` dibanding `dataset_81_2` (kanan).
+
+![Learning Curves dan Perbandingan 5 Model pada Validation Set](assets/plots/02_learning_curves.png)
+*Interpretasi:* `mobilenet_v3_small` dan `resnet18_transfer` konvergen cepat di atas 95% sejak epoch 1 dan melampaui 99,6% pada akhir training, jauh mengungguli `custom_light_cnn` (67,04%) dan `rgb_patch_logreg` (74,91%).
+
+![Confusion Matrix dan F1 Per-Huruf pada Held-Out Test Set](assets/plots/03_test_evaluation.png)
+*Interpretasi:* Diagonal matriks kebingungan pada 1.591 gambar *held-out* nyaris sempurna (hanya 2 kesalahan total), dengan skor F1 per huruf merata mendekati 1,00. Nilai numerik eksak per kelas dan daftar 2 file kesalahan tersimpan di `reports/test_per_class_metrics.csv` dan `reports/test_errors_top.csv`.
+
+*Status Aset Visual Tambahan:* `assets/screenshots/` dan `assets/examples/` saat ini masih berisi `.gitkeep` (belum ada file gambar dikomit; tangkapan layar aplikasi lokal yang sudah berjalan dapat disimpan manual ke `assets/screenshots/`).
+
+## 27. Analisis Kesalahan dan Interpretasi Hasil
+- Dari 1.591 sampel uji *held-out*, model hanya melakukan **2 kesalahan klasifikasi** dan mencapai **100,00% Top-3 Accuracy**, artinya label benar selalu berada dalam 3 tebakan teratas.
+- Rincian nama file dan pasangan `(true_label, pred_label)` untuk 2 kesalahan tersebut tidak tercetak di log konsol Kaggle dan harus dibaca langsung dari `reports/test_errors_top.csv` di repository lokal.
+- Perbedaan tajam antara performa *held-out* (99,87%) dan *live webcam* lintas ruangan disebabkan oleh **domain shift** (foto latih berupa *close-up* tangan berlatar polos, sedangkan webcam menangkap ruangan penuh).
+
+## 28. Artefak Model dan Kontrak Inferensi
+- **Artefak Aktif:** `models/signlite_bisindo.onnx` (`5,9 MB`, Opset 17, IR v8) — sudah terkomit langsung ke GitHub (`< 10 MB`, tidak perlu Git LFS).
+- **Checksum Integritas:** SHA-256 seluruh artefak tersimpan di `reports/artifact_manifest.json` (nilai string hash tiap file dapat diverifikasi langsung via PowerShell — lihat bagian Reproducibility).
+- **Kontrak Input/Output ONNX:** Input `image` shape `[batch, 3, 224, 224]` (`float32`, RGB ImageNet-normalized) -> Output `logits` shape `[batch, 26]` (`float32`, urutan `A–Z`).
+- **Inferensi Tanpa Training Ulang:** Cukup clone repo ini (model ONNX sudah tersedia di `models/signlite_bisindo.onnx`) dan jalankan backend FastAPI atau skrip Python ONNX Runtime (resep lengkap di [`models/README.md`](models/README.md) dan [`docs/id/model_card.md`](docs/id/model_card.md)).
+
+## 29. Kemampuan Backend dan API (`backend/app/`)
+Layanan FastAPI modular (`backend.app.main:app`, Swagger UI di `http://127.0.0.1:8000/docs`):
+- `GET /api/health` — Status model, jumlah kelas, *execution provider*, latensi *warm-up*, dan *uptime*.
+- `GET /api/metadata` — Metadata champion, kebijakan `gesture_policy.json`, 8 sampel *held-out*, dan `leakage_audit.json`.
+- `GET /api/reports` — Agregasi seluruh laporan CSV/JSON di `reports/` dan daftar gambar di `assets/plots/`.
+- `POST /api/predict/image` — Upload gambar (`multipart/form-data`) dengan opsi `roi_crop` & `roi_ratio`.
+- `POST /api/predict/frame` — Prediksi frame base64 JSON (fallback HTTP untuk live webcam).
+- `GET /api/predict/sample/{sample_id}` — Inferensi langsung sampel *held-out* (`SIGN-81-001` s/d `SIGN-81-008`).
+- `POST /api/predict/video` — Dekode video via OpenCV (`sample_fps`, `conf_floor`) + *temporal smoothing* menjadi transkrip & timeline.
+- `WS /ws/live` — Streaming WebSocket berlatensi rendah dengan `TemporalSmoother` per-koneksi dan aksi `reset`.
+
+## 30. Frontend dan Alur Pengguna (`frontend/`)
+Aplikasi React 18 + TypeScript + Vite (`http://localhost:5173/`) dengan 4 tab terintegrasi ke backend nyata melalui Vite proxy (`/api`, `/ws`, `/samples`, `/plots`):
+1. **Live Webcam (`WebcamStudioPage.tsx`):** Stream WebSocket dengan fallback HTTP otomatis, *mirror preview* hanya di tampilan (piksel model tidak dibalik), panduan kotak ROI, slider *Confidence Floor* & *Cooldown*, *Temporal Stability Lock*, matriks aktivasi 26 huruf, serta composer transkrip (Speak TTS, Copy, Export `.txt`).
+2. **Image & Held-Out Samples (`ImageInspectorPage.tsx`):** *Drag-and-drop* foto + galeri 8 sampel *held-out* dengan verifikasi `EXACT MATCH` dan distribusi Top-5.
+3. **Video Decoder (`VideoAnalyzerPage.tsx`):** *Drag-and-drop* `.mp4/.webm` + pemutar video + timeline deteksi per detik.
+4. **Model & Data Audit (`AuditDashboardPage.tsx`):** Ringkasan MD5 overlap, tabel 5 model, F1 per huruf A–Z, tautan dataset Kaggle, dan galeri plot evaluasi.
+
+## 31. Struktur Repository Aktual
 ```text
 signlite-bisindo/
 ├── README.md
@@ -127,135 +234,172 @@ signlite-bisindo/
 │   ├── model_metadata.json
 │   ├── gesture_policy.json
 │   ├── sample_signs.json
-│   └── sample_images/
+│   └── sample_images/              # 8 sampel uji held-out (.jpg)
 ├── reports/
 │   ├── README.md
-│   └── (*.json, *.csv experiment & audit artifacts)
+│   └── (*.json, *.csv audit & hasil eksperimen)
 ├── assets/
 │   ├── README.md
-│   ├── plots/
-│   ├── examples/
-│   ├── screenshots/
-│   └── diagrams/
+│   ├── plots/                      # 01_dataset_overview.png, 02_learning_curves.png, 03_test_evaluation.png
+│   ├── examples/.gitkeep
+│   ├── screenshots/.gitkeep
+│   └── diagrams/inference_pipeline.mmd
 ├── backend/
 │   ├── README.md
 │   ├── AGENTS.md
 │   ├── requirements.txt
 │   ├── app/
 │   │   ├── main.py
-│   │   ├── api/routes/
-│   │   ├── core/
-│   │   ├── inference/
-│   │   ├── schemas/
-│   │   └── services/
-│   └── tests/
+│   │   ├── api/routes/             # health.py, inference.py, reports.py
+│   │   ├── core/                   # config.py
+│   │   ├── inference/              # onnx_engine.py, smoother.py
+│   │   ├── schemas/                # prediction.py
+│   │   └── services/               # prediction_service.py, report_service.py
+│   └── tests/                      # test_api.py
 ├── frontend/
 │   ├── README.md
 │   ├── AGENTS.md
 │   ├── package.json
-│   ├── public/
+│   ├── tsconfig.json
+│   ├── vite.config.ts
+│   ├── index.html
+│   ├── public/.gitkeep
 │   └── src/
-│       ├── components/
-│       ├── pages/
-│       ├── hooks/
-│       ├── services/
-│       ├── types/
-│       └── styles/
+│       ├── App.tsx
+│       ├── main.tsx
+│       ├── components/             # Icons.tsx
+│       ├── pages/                  # WebcamStudioPage, ImageInspectorPage, VideoAnalyzerPage, AuditDashboardPage
+│       ├── hooks/                  # useSpeech.ts
+│       ├── services/               # apiClient.ts
+│       ├── types/                  # api.ts
+│       └── styles/                 # main.css
 ├── docs/
 │   ├── README.md
-│   ├── id/
-│   └── en/
+│   ├── id/                         # 11 dokumen lengkap Bahasa Indonesia
+│   └── en/                         # 11 dokumen lengkap English
 └── scripts/
     ├── README.md
     └── run_local.ps1
 ```
 
-## 18. Requirements and Setup
-- **Python:** 3.10+ (verified on Python 3.11.9 Windows x64)
-- **Node.js:** 18+ with npm
-- **Hardware:** CPU only for inference (no GPU required locally); GPU T4/P100 recommended only for retraining on Kaggle.
+## 32. Persyaratan Perangkat Keras dan Lunak
+- **OS:** Windows 10/11 (PowerShell 5.1/7), Linux, atau macOS.
+- **Python:** 3.10+ (terverifikasi pada **Python 3.11.9** Windows x64).
+- **Node.js & npm:** Node.js 18+ dan npm 9+.
+- **Inferensi Lokal:** CPU standar (RAM minimal 4 GB, tanpa GPU).
+- **Retraining (Opsional):** Kaggle GPU Tesla T4 (15 GB VRAM) + Internet ON.
 
+## 33. Instalasi dan Penyiapan Lingkungan (Windows PowerShell)
 ```powershell
-# 1. Backend virtual environment & dependencies
+git clone https://github.com/MENSTRUE/signlite-bisindo.git
+Set-Location signlite-bisindo
+
+# 1. Buat & aktifkan virtualenv Python lalu pasang dependensi backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r backendequirements.txt
+pip install -r backend\requirements.txt
 
-# 2. Frontend dependencies
+# 2. Pasang dependensi frontend
 Set-Location frontend
 npm install
 Set-Location ..
+
+# 3. (Opsional) Salin template konfigurasi environment
+Copy-Item .env.example .env
 ```
 
-## 19. How to Run
-Use the helper script in `scripts/run_local.ps1` to open both FastAPI (`:8000`) and Vite (`:5173`):
-
+## 34. Cara Menjalankan dan Contoh Perintah
 ```powershell
-.\scriptsun_local.ps1
+# Cara tercepat (membuka Backend :8000 & Frontend :5173 di 2 jendela PowerShell)
+.\scripts\run_local.ps1
 ```
-
-Or start manually in two PowerShell terminals:
-
+Atau jalankan secara manual di dua terminal terpisah:
 ```powershell
-# Terminal 1 — Backend API (:8000)
+# Terminal 1 — FastAPI Backend (:8000)
 .\.venv\Scripts\Activate.ps1
 uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 
-# Terminal 2 — Frontend Studio (:5173)
+# Terminal 2 — Vite React/TS Frontend (:5173)
 Set-Location frontend
 npm run dev
 ```
-
-Open **`http://localhost:5173/`** in Chrome or Edge. API docs are available at **`http://127.0.0.1:8000/docs`**.
-
-## 20. Reproducibility
-- Global seed locked (`SEED = 42`) across Python `random`, NumPy, PyTorch, and `train_test_split`, with `cudnn.deterministic = True`.
-- All exported files are checksummed in `reports/artifact_manifest.json` (SHA-256).
-- Re-running `notebooks/day81_signlite_bisindo.ipynb` on Kaggle GPU T4 with input `loliwibu/day-81-dataset` reproduces the full training, audit, and ONNX export pipeline.
-
-## 21. Testing and Validation
+Verifikasi endpoint cepat lewat PowerShell:
 ```powershell
-# Backend API & ONNX inference unit tests
+Invoke-RestMethod http://127.0.0.1:8000/api/health
+Invoke-RestMethod http://127.0.0.1:8000/api/predict/sample/SIGN-81-002
+```
+
+## 35. Pengujian End-to-End
+```powershell
+# 1. Unit & API test backend (menggunakan model ONNX asli)
 .\.venv\Scripts\Activate.ps1
 python -m pytest -v
 
-# Frontend strict TypeScript check & production bundle build
+# 2. Validasi strict TypeScript & production bundle frontend
 Set-Location frontend
 npm run build
+Set-Location ..
 ```
+- **Terverifikasi Lulus:** `backend/tests/test_api.py` (`2 passed` pada `/api/health`, `/api/metadata`, `/api/reports`, `/api/predict/sample/{id}`, `/api/predict/image`), `npm run build` (`0 error`), dan uji browser langsung pada sampel `SIGN-81-002` (`D`, 96,78%, `EXACT MATCH`) serta `SIGN-81-003` (`G`, 96,87%, `EXACT MATCH`).
+- **Belum Diuji Otomatis:** Pengujian otomatis `WS /ws/live` dan `POST /api/predict/video` dengan file video `.mp4` nyata.
 
-## 22. Deployment Guidance
-- **Backend:** Serve `backend.app.main:app` behind a reverse proxy (Nginx/Caddy) with `uvicorn` or `gunicorn -k uvicorn.workers.UvicornWorker`. Set `CORS_ORIGINS` via environment variables (see `.env.example`).
-- **Frontend:** Build static assets via `npm run build` (`frontend/dist/`) and serve from the reverse proxy or CDN, routing `/api`, `/ws`, `/samples`, and `/plots` to FastAPI.
-- **HTTPS Requirement:** Browsers restrict `navigator.mediaDevices.getUserMedia` (Live Webcam) to `localhost` or valid **HTTPS** origins.
+## 36. Reproducibility, Backup & Disaster Recovery
+- **Seed & Determinisme:** `SEED = 42` dikunci penuh; rincian lengkap ada di [`docs/id/reproducibility.md`](docs/id/reproducibility.md).
+- **Verifikasi Checksum SHA-256 Lokal:**
+  ```powershell
+  Get-FileHash .\models\signlite_bisindo.onnx -Algorithm SHA256
+  Get-Content .\reports\artifact_manifest.json | ConvertFrom-Json | Where-Object { $_.path -eq "models/signlite_bisindo.onnx" }
+  ```
+- **Pemulihan Proyek (Disaster Recovery):** Kode, model ONNX (`5,9 MB`), seluruh laporan audit, dan notebook asli tersimpan di GitHub (`MENSTRUE/signlite-bisindo`). Jika laptop rusak/hilang, proyek dapat dipulihkan dan langsung dijalankan untuk inferensi hanya dengan `git clone` tanpa perlu training ulang. Untuk training ulang penuh, unduh kembali 4 dataset Kaggle pada Bagian 13 dan jalankan `notebooks/day81_signlite_bisindo.ipynb`.
 
-## 23. Security and Privacy
-- **Local-First Processing:** Webcam frames, uploaded images, and uploaded videos never leave the local machine/server.
-- **No Persistent User Media Storage:** Video uploads are written to an OS temporary file and explicitly unlinked inside a `finally` block immediately after analysis.
-- **Input Validation:** File uploads and base64 payloads are strictly validated through Pillow/OpenCV and Pydantic v2 schemas (`backend/app/schemas/prediction.py`).
+## 37. Kesiapan Deployment dan Panduan
+- **Kesiapan Saat Ini:** Siap untuk demo lokal dan evaluasi portofolio; **belum** dikemas sebagai kontainer Docker atau *production cloud service*.
+- **Panduan Produksi:** Sajikan `frontend/dist/` dan reverse-proxy `/api`, `/ws`, `/samples`, `/plots` ke `uvicorn backend.app.main:app` di belakang Nginx/Caddy dengan **HTTPS wajib** (browser memblokir `getUserMedia` pada origin non-HTTPS selain `localhost`). Detail di [`docs/id/deployment.md`](docs/id/deployment.md).
 
-## 24. Troubleshooting
-- **`API OFFLINE (:8000)` badge in UI:** Ensure `uvicorn backend.app.main:app --host 127.0.0.1 --port 8000` is running without errors in the backend terminal.
-- **Camera permission denied:** Verify browser camera permissions and ensure no other app (Zoom/OBS) holds exclusive camera lock.
-- **Unstable live webcam predictions:** Keep both hands close to the camera inside the dashed emerald ROI box against a plain, well-lit background, and raise the **Confidence Floor** slider to `70%–80%`.
+## 38. Keamanan, Privasi, dan Penanganan Data
+- Seluruh pemrosesan frame kamera, foto unggahan, dan video dilakukan **100% lokal**; tidak ada data visual pengguna yang dikirim ke layanan pihak ketiga.
+- File video unggahan hanya disimpan sementara di *OS temp file* dan langsung dihapus dalam blok `finally` setelah analisis selesai.
+- Validasi payload ketat melalui Pydantic v2 (`backend/app/schemas/prediction.py`) dan pembatasan CORS dapat diatur via `.env`.
 
-## 25. FAQ
-- **Why was SIBI excluded from training?** BISINDO (2-hand) and SIBI (1-hand) map the same alphabet letters to visually different gestures. Mixing them degrades model accuracy and semantic clarity.
-- **Why are `.pt` checkpoints ignored by Git?** PyTorch checkpoints are large training artifacts; only the verified `5.9 MB` ONNX CPU model (`models/signlite_bisindo.onnx`) is needed for deployment.
-- **Does TTS require internet?** No—it uses the browser's built-in local `window.speechSynthesis` API.
+## 39. Keterbatasan yang Diketahui
+1. **Domain Shift pada Live Webcam:** Model dilatih pada foto *close-up* tangan berlatar polos sehingga sensitif terhadap latar ruangan ramai, jarak tangan terlalu jauh, dan variasi pencahayaan.
+2. **Potensi Near-Duplicate Lintas Split:** Frame berurutan tanpa metadata *signer-ID* dapat membuat metrik *held-out* lebih optimistis daripada akurasi dunia nyata.
+3. **Abjad Statis Saja:** Belum mendukung isyarat kata dinamis berbasis gerakan sekuensial maupun SIBI 1-tangan.
+4. **Cakupan Test Belum 100%:** Endpoint video dan WebSocket belum memiliki *automated test case* di `backend/tests/`.
 
-## 26. Roadmap
-- [ ] Add MediaPipe Hands / lightweight YOLO hand-cropper stage before `mobilenet_v3_small` to close the webcam domain gap.
-- [ ] Collect multi-room, multi-signer BISINDO evaluation clips with explicit signer-ID group splitting.
-- [ ] Add INT8 dynamic quantization benchmark for edge devices (Raspberry Pi / Android ONNX Runtime).
+Detail lengkap di [`docs/id/limitations.md`](docs/id/limitations.md).
 
-## 27. License and Dataset/Model Attribution
-- **Code License:** MIT License (`LICENSE`).
-- **Pretrained Backbone:** `MobileNetV3-Small` ImageNet weights via `torchvision` (BSD-3-Clause).
-- **Datasets:** Attributed to their respective Kaggle authors (Agung Ma'ruf, Meisya Vira, LEMLITBANG CC BY 4.0, Alfarizy29) listed in Section 5.
+## 40. Batas Klaim (Claim Boundaries)
+- **Yang Diklaim (Berbasis Bukti):** 0 overlap MD5 eksak, 99,87% Macro-F1 pada 1.591 gambar *held-out*, paritas ONNX CPU `8,34e-06`, latensi CPU median `1,59 ms` (Kaggle) / `2,034 ms` *warm-up* lokal, serta aplikasi Full-Stack berjalan nyata.
+- **Yang TIDAK Diklaim:** Akurasi 99,87% pada sembarang webcam ruangan tak terlihat, kesiapan produksi klinis/aksesibilitas tersertifikasi, maupun keandalan *cross-signer* tanpa pengujian dataset eksternal terpisah.
 
-## 28. References
-1. Howard, A., et al. (2019). *Searching for MobileNetV3*. ICCV 2019.
-2. ONNX Runtime Developers (2021). *ONNX Runtime: cross-platform, high performance ML inferencing and training accelerator*.
-3. Agung Ma'ruf. *Indonesian Sign Language (BISINDO) Dataset*. Kaggle.
-4. Meisya Vira. *Abjad Bahasa Isyarat Indonesia (BISINDO)*. Kaggle.
+## 41. Roadmap dan Prioritas Peningkatan
+- **Prioritas 1 (Tinggi):** Integrasi *hand detector / auto-cropper* (MediaPipe Hands atau YOLO-Hand) sebelum inferensi `mobilenet_v3_small` untuk memangkas *background domain shift*.
+- **Prioritas 2 (Tinggi):** Tambah *automated pytest* untuk `POST /api/predict/video` dan `WS /ws/live`, serta unggah tangkapan layar aplikasi nyata ke `assets/screenshots/`.
+- **Prioritas 3 (Menengah):** Evaluasi eksternal lintas ruangan/penandatangan (*group-disjoint by signer_id*) dan uji kalibrasi kepercayaan (*temperature scaling*).
+- **Prioritas 4 (Lanjutan):** Pengemasan Docker + kuantisasi INT8 untuk perangkat *edge* (Android/Raspberry Pi).
+
+## 42. Troubleshooting Singkat
+- **`API OFFLINE (:8000)`:** Pastikan terminal backend menjalankan `uvicorn backend.app.main:app --host 127.0.0.1 --port 8000` (bukan `backend.main:app` dari struktur lama).
+- **Kamera ditolak / hitam:** Izinkan akses kamera di browser dan pastikan aplikasi lain (OBS/Zoom/Teams) tidak mengunci webcam.
+- **Prediksi webcam berubah-ubah:** Dekatkan kedua tangan ke dalam kotak ROI hijau dengan latar polos & terang, naikkan *Confidence Floor* ke `75%–85%`.
+Panduan lengkap: [`docs/id/troubleshooting.md`](docs/id/troubleshooting.md).
+
+## 43. FAQ
+- **Mengapa SIBI dikeluarkan?** BISINDO memakai 2 tangan, sedangkan SIBI memakai 1 tangan untuk huruf yang sama; pencampuran merusak makna label.
+- **Mengapa file `.pt` tidak ikut di-push ke GitHub?** Checkpoint PyTorch berukuran besar hanya diperlukan untuk training; produksi CPU hanya membutuhkan `models/signlite_bisindo.onnx` (`5,9 MB`).
+- **Apakah TTS membutuhkan internet?** Tidak, memakai `window.speechSynthesis` bawaan browser lokal.
+
+## 44. Lisensi dan Atribusi Pihak Ketiga
+- **Kode Sumber:** [MIT License](LICENSE).
+- **Backbone Pretrained:** `MobileNetV3-Small` dari `torchvision` (BSD-3-Clause).
+- **Runtime & Framework:** FastAPI (MIT), ONNX Runtime (MIT), React (MIT), Vite (MIT), OpenCV (Apache 2.0).
+- **Dataset:** Agung Ma'ruf, Meisya Vira, LEMLITBANG (CC BY 4.0), dan Alfarizy29 di Kaggle.
+
+## 45. Referensi dan Dokumentasi Tambahan
+- **Dokumentasi Detail (Bahasa Indonesia):** [`docs/id/README.md`](docs/id/README.md) · [Dataset Card](docs/id/dataset_provenance.md) · [Model Card](docs/id/model_card.md) · [Methodology](docs/id/methodology.md) · [Experiments](docs/id/experiments.md) · [Evaluation](docs/id/evaluation.md) · [Architecture](docs/id/architecture.md) · [Reproducibility & DR](docs/id/reproducibility.md) · [Deployment](docs/id/deployment.md) · [Limitations](docs/id/limitations.md) · [Troubleshooting](docs/id/troubleshooting.md)
+- **Detailed Documentation (English):** [`docs/en/README.md`](docs/en/README.md) · [Dataset Provenance](docs/en/dataset_provenance.md) · [Model Card](docs/en/model_card.md) · [Methodology](docs/en/methodology.md) · [Experiments](docs/en/experiments.md) · [Evaluation](docs/en/evaluation.md) · [Architecture](docs/en/architecture.md) · [Reproducibility & DR](docs/en/reproducibility.md) · [Deployment](docs/en/deployment.md) · [Limitations](docs/en/limitations.md) · [Troubleshooting](docs/en/troubleshooting.md)
+- **Referensi Ilmiah:**
+  1. Howard, A., et al. (2019). *Searching for MobileNetV3*. ICCV 2019.
+  2. He, K., et al. (2016). *Deep Residual Learning for Image Recognition*. CVPR 2016.
+  3. ONNX Runtime Developers (2021). *ONNX Runtime: Cross-Platform, High Performance ML Inferencing Accelerator*.
