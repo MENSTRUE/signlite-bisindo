@@ -10,7 +10,7 @@ Direktori ini menyimpan model ONNX terverifikasi, metadata provenansi, kebijakan
 | `gesture_policy.json` | JSON (v1.0) | **Terkomit** | Aturan *temporal smoothing* (7 frame, >=4 suara, floor 0,65, cooldown 1200 ms) & template TTS |
 | `sample_signs.json` | JSON | **Terkomit** | Manifest 8 sampel uji *held-out* (`SIGN-81-001` s/d `SIGN-81-008`) |
 | `sample_images/*.jpg` | 8 JPEG (`320x320`) | **Terkomit** | Gambar asli uji *held-out* untuk verifikasi 1-klik di Studio UI |
-| `mobilenet_v3_small.pt`, `resnet18_transfer.pt`, `custom_light_cnn.pt` | PyTorch `state_dict` | **Di-ignore (`.gitignore`)** | Checkpoint training mentah (tersimpan lokal & di ZIP Kaggle `52,46 MB`) |
+| `mobilenet_v3_small.pt`, `resnet18_transfer.pt`, `custom_light_cnn.pt` | PyTorch `state_dict` | **Di-ignore (`.gitignore`)** | Checkpoint training; lokal dan di ZIP artefak (`52,46 MB`), hash cocok dengan manifest |
 
 ## Kontrak Input / Output & Preprocessing
 - **Input Tensor:** Nama `image`, shape `[batch, 3, 224, 224]`, tipe `float32`.
@@ -25,7 +25,7 @@ Direktori ini menyimpan model ONNX terverifikasi, metadata provenansi, kebijakan
 
 ## Ringkasan Validasi ONNX CPU
 - **Parity vs PyTorch (32 sampel test):** `max_abs_diff = 8.344650268554688e-06` (`parity_passed: true`, ambang `< 1e-4`).
-- **Latensi CPU (Kaggle Xeon, 50 run):** Median **`1,59 ms`**, p95 **`1,769 ms`**, estimasi **`629,1 FPS`**.
+- **Latensi CPU (Kaggle, 50 run):** Median **`1,59 ms`**, p95 **`1,769 ms`**, estimasi **`629,1 FPS`** (inferensi saja).
 - **Latensi Lokal (Windows Python 3.11.9, ORT 1.32.0):** Warm-up **`2,034 ms`** (teramati pada `/api/health`).
 
 ## Cara Menjalankan Inferensi Tanpa Training Ulang (Standalone Python)
@@ -51,5 +51,14 @@ print(f"Prediksi: {classes[idx]} ({probs[idx]*100:.2f}%)")
 
 ## Cara Mendapatkan Ulang Model
 - **ONNX Produksi (`signlite_bisindo.onnx`):** Sudah tersedia langsung saat `git clone https://github.com/MENSTRUE/signlite-bisindo.git`.
-- **Checkpoint `.pt` Mentah:** Tersedia di arsip output Kaggle `day81_signlite_bisindo_artifacts.zip` atau dapat diregenerasi dengan menjalankan ulang [`../notebooks/day81_signlite_bisindo.ipynb`](../notebooks/day81_signlite_bisindo.ipynb).
-- **Verifikasi Checksum:** Cocokkan hash SHA-256 `models/signlite_bisindo.onnx` terhadap entri pada [`../reports/artifact_manifest.json`](../reports/artifact_manifest.json).
+- **Checkpoint `.pt` Mentah:** Ambil dari `day81_signlite_bisindo_artifacts.zip` lokal. Tidak ada tautan unduhan publik yang terverifikasi. Langkahnya di [`../docs/id/reproducibility.md`](../docs/id/reproducibility.md).
+- **Verifikasi Checksum (SHA-256):**
+
+| File | Byte | SHA-256 |
+| :--- | :---: | :--- |
+| `signlite_bisindo.onnx` | 6.187.648 | `87b7cf99a2821bc125af32f6ecc565f04b09ffbb826c37256c0f4df5c973409d` |
+| `mobilenet_v3_small.pt` | 6.301.973 | `0923f4973ef826bbee113b74c633fc8ebf27f0c4fe4fdb83767f2190afe2cda3` |
+| `resnet18_transfer.pt` | 44.835.659 | `9d50a4d854243800129de750b5f458f7ed61217534d68df2ab43efacecd97f25` |
+| `custom_light_cnn.pt` | 1.594.741 | `23c0ec33b40565e30b1fd4f4326c4ea05e05174df9aac19e44b1feb47df1c696` |
+
+Metrik dan batasannya ada di [Model Card](../docs/id/model_card.md). File `.pt` hanya boleh dimuat dari sumber tepercaya.

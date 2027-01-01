@@ -31,7 +31,8 @@ Source: `reports/auxiliary_sources_audit.json` and `reports/leakage_audit.json`.
 
 ## 5. Storage Locations & Re-Acquisition Guide
 - **Git Repository:** Stores no raw datasets (no `datasets/` directory). Only 8 resized held-out test samples (`320x320`) live in `models/sample_images/` for 1-click UI verification.
-- **Local Workstation Archive:** `D:\porto\100 day\datasets_cv\packed_zips\day81_signlite_bisindo.zip` (`27,922` files).
+- **Local Workstation Archive:** `D:\porto\100 day\datasets_cv\packed_zips\day81_signlite_bisindo.zip` (`27,922` files, `4,186,295,377` bytes, SHA-256 `57dc2aba2278f86c82a077f24389ac7c9a524cc021a5df32f58fd4dd09507bab`, verified 2 Jan 2027).
+- **Second Backup:** *Unverified.* Whether Kaggle `loliwibu/day-81-dataset` is public or private was not checked either.
 - **Kaggle Input Dataset:** `/kaggle/input/datasets/loliwibu/day-81-dataset/day81_signlite_bisindo`.
 - **Re-Acquisition Steps:**
   1. Download all four datasets from the upstream Kaggle URLs listed in Section 2.
@@ -40,5 +41,24 @@ Source: `reports/auxiliary_sources_audit.json` and `reports/leakage_audit.json`.
 
 ## 6. Dataset Limitations & Unverified Items
 - **Missing Signer/Session Metadata:** Upstream BISINDO datasets lack `signer_id` and recording session identifiers, preventing signer-grouped splitting.
-- **Framing & Background Bias:** Images predominantly feature tight close-ups against plain backgrounds.
-- **Unverified Metadata:** Exact Kaggle dataset version numbers, original download dates, and explicit licenses for `dataset_81_1`, `dataset_81_2`, and `dataset_81_4` must be verified directly on their Kaggle pages before commercial reuse.
+- **Bundled Augmentation:** See Section 7.
+- **Unverified Items:** Kaggle version, download date, and license of `dataset_81_1`, `dataset_81_2`, `dataset_81_4`. The copies of the Kaggle pages readable during the audit state no license or version. **Needed:** open each page while signed in, record *License* and version, and fill in [`../registri/REGISTRI_DATASET.csv`](../registri/REGISTRI_DATASET.csv). Until then, do not redistribute images.
+
+## 7. Composition & Near-Duplicates
+Source: `reports/near_duplicate_audit.json`.
+
+| Filename prefix (unique images) | Count | Meaning |
+| :--- | :---: | :--- |
+| `rotate*` | 3,822 | Rotated versions |
+| `flip*` | 3,061 | 99.64% confirmed mirrors of another file |
+| `augmented_image*` | 1,702 | Augmented, judging by filename |
+| Other | 2,021 | Includes the 650 `dataset_81_2` images |
+
+- 285 of 650 `dataset_81_2` images have a partner in `dataset_81_1` (> 0.99), so the two sources are **not independent**.
+- At the 0.98 threshold, 10,606 images form 4,751 visual groups. Rotations are not searched, so the number of truly distinct photos is likely lower.
+- `dataset_81_1` also ships YOLO-format bounding boxes (`labels/*.txt`), unused here and a possible basis for a hand detector.
+
+```powershell
+pip install scikit-learn
+python scripts\audit_near_duplicates.py "D:\porto\100 day\datasets_cv\packed_zips\day81_signlite_bisindo.zip"
+```

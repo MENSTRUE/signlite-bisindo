@@ -32,4 +32,4 @@ Sumber: `reports/validation_comparison.csv`
 ## 4. Alasan Pemilihan Champion
 1. **Skor Validasi Tertinggi:** `mobilenet_v3_small` unggul atas `resnet18_transfer` (+0,31% Macro-F1).
 2. **Efisiensi Edge/CPU:** Ukuran file ONNX hanya `5,9 MB` (~7x lebih kecil dibanding `resnet18`) dengan latensi median `1,59 ms` pada CPU, sangat ideal untuk streaming WebSocket *real-time*.
-3. **Temuan Penting dari Baseline Klasik:** Tingginya skor `rgb_patch_logreg` (`74,91%`) dengan resolusi hanya 16x16 menjadi bukti diagnostik penting bahwa dataset primer memiliki kemiripan latar/pencahayaan antar frame. Temuan ini menjadi dasar catatan keterbatasan *domain shift* di dokumentasi proyek.
+3. **Temuan Penting dari Baseline Klasik:** Skor `rgb_patch_logreg` (`74,91%`) pada resolusi 16x16 adalah tanda awal kemiripan antar gambar. Audit lanjutan membuktikannya: *nearest neighbour* 32x32 tanpa model mencapai 91,1–92,5% pada split simulasi (`reports/near_duplicate_audit.json`). Selisih antar model di atas 99% karena itu tidak bermakna banyak; peringkat champion perlu diuji ulang dengan *group split*.

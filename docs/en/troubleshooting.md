@@ -40,3 +40,16 @@
   1. Enable **Center ROI Crop** and position both hands close to the camera inside the dashed emerald frame.
   2. Use a plain, evenly lit background.
   3. Raise **Confidence Floor** to `75%–85%` and hold each sign steady for ~1 second until **Temporal Stability Lock** reaches `4 / 4 votes`.
+
+## 7. JSON/CSV Checksums Report `[MISMATCH]` After Cloning
+- **Cause:** `core.autocrlf=true` converts LF to CRLF in 18 text files.
+- **Fix:** `git clone -c core.autocrlf=false https://github.com/MENSTRUE/signlite-bisindo.git`, then check again.
+
+## 8. Changes in `.env` Have No Effect
+- **Cause:** The backend does not load `.env` by itself.
+- **Fix:** `uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --env-file .env`
+- **Verify:** `python -c "import backend.app.core.config as c; print(c.CORS_ORIGINS)"` without environment values prints `['*']`; that is the default.
+
+## 9. Transcript Repeats Letters (`AADDD`)
+- **Cause:** A held letter locks again after the cooldown.
+- **Workaround:** Lower your hands once a letter locks, or raise *Letter Lock Cooldown*.

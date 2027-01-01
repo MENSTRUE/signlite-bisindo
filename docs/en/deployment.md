@@ -5,6 +5,8 @@
 - **Public Cloud Production:** **Not Yet Production-Hardened** — requires HTTPS reverse proxy, restricted `CORS_ORIGINS`, upload size limits, and containerization (planned).
 
 ## 2. Environment Variables (`.env.example`)
+> **The backend does not load `.env` by itself.** Code reads only `CORS_ORIGINS` and `ONNX_INTRA_OP_THREADS` (`backend/app/core/config.py`), and the values must come from the environment or `uvicorn --env-file .env`. Otherwise CORS is `*`. `API_HOST`, `API_PORT`, `DEFAULT_CONFIDENCE_FLOOR`, and `DEFAULT_ROI_RATIO` are **not used by the code yet**. The *Default* column shows `.env.example` values.
+
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
 | `API_HOST` | `127.0.0.1` | Uvicorn bind address (`0.0.0.0` behind container/VM proxy) |
@@ -23,7 +25,7 @@ Set-Location ..
 
 # 2. Serve FastAPI backend
 .\.venv\Scripts\Activate.ps1
-uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --workers 2
+uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --workers 2 --env-file .env
 ```
 
 ## 4. Mandatory HTTPS & Reverse Proxy Rules
@@ -36,5 +38,7 @@ Modern browsers block `navigator.mediaDevices.getUserMedia` on any non-`localhos
 ## 5. Pre-Production Checklist
 - [ ] Lock `CORS_ORIGINS` to explicit production origins (never `*`).
 - [ ] Configure proxy upload limits (e.g., `client_max_body_size 25M` for video clips).
+- [ ] Add authentication and rate limiting.
+- [ ] Re-evaluate the model with a group split and external data.
 - [ ] Add automated tests for WebSocket streaming and video upload.
 - [ ] Integrate an automatic hand-ROI detector to handle real-world camera domain shift.

@@ -41,6 +41,8 @@ Setiap pembaruan besar wajib memperbarui status `Before–Now–Next` di `README
 - Deduplikasi MD5 wajib selalu dijalankan **sebelum** `train_test_split`.
 - Assert `cross_split_md5_overlap == 0` tidak boleh dihapus.
 - Pemilihan champion hanya boleh menggunakan metrik Validation; Held-Out Test hanya boleh dievaluasi 1 kali setelah champion dikunci.
+- MD5 saja **tidak cukup**: dataset sumber berisi turunan `flip*`, `rotate*`, dan `augmented_image*`. Training berikutnya wajib memakai *group split* dan mengekspor daftar file per split.
+- Dilarang menulis "zero leakage", "chirality-safe", atau 99,87% tanpa catatan near-duplicate sampai evaluasi *group split* tersedia.
 
 ## 10. Scientific Integrity
 - Bedakan tegas: *implemented vs planned*, *verified vs assumed*, *validation vs test*, *inference success vs prediction correctness*, dan *research prototype vs production-ready*.

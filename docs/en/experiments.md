@@ -32,4 +32,4 @@ Source: `reports/validation_comparison.csv`
 ## 4. Champion Selection Rationale
 1. **Top Validation Macro-F1:** `mobilenet_v3_small` surpassed `resnet18_transfer` by +0.31% Macro-F1.
 2. **CPU Deployment Efficiency:** Exported ONNX footprint is only `5.9 MB` (~7x smaller than `resnet18`) with `1.59 ms` median CPU latency, ideal for real-time WebSocket streaming.
-3. **Diagnostic Value of Classical Baseline:** The 16x16 `rgb_patch_logreg` reaching `74.91%` reveals strong background/lighting similarity across dataset samples, informing the explicit domain-shift caution documented in [`limitations.md`](limitations.md).
+3. **Diagnostic Value of the Classical Baseline:** `rgb_patch_logreg` reaching `74.91%` at 16x16 was an early sign of image similarity. The follow-up audit confirms it: a model-free 32x32 nearest neighbour reaches 91.1–92.5% on simulated splits (`reports/near_duplicate_audit.json`). Differences between models above 99% therefore carry little meaning, and the champion ranking should be re-tested with a group split.

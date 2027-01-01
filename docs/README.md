@@ -22,3 +22,8 @@ Direktori `docs/` menyajikan dokumentasi teknis mendalam yang sejajar dalam dua 
 | **Reproducibility, Backup & DR** | [id/reproducibility.md](id/reproducibility.md) | [en/reproducibility.md](en/reproducibility.md) |
 | **Deployment & Keamanan** | [id/deployment.md](id/deployment.md) | [en/deployment.md](en/deployment.md) |
 | **Troubleshooting** | [id/troubleshooting.md](id/troubleshooting.md) | [en/troubleshooting.md](en/troubleshooting.md) |
+| **Audit & Quality Gate** | [id/audit_dokumentasi.md](id/audit_dokumentasi.md) | [en/documentation_audit.md](en/documentation_audit.md) |
+
+## Registri Artefak
+- [Registri Dataset](registri/REGISTRI_DATASET.csv) — sumber, lisensi, checksum, lokasi, dan status backup.
+- [Registri Model](registri/REGISTRI_MODEL.csv) — checkpoint, checksum, hosting, dan status uji inferensi.

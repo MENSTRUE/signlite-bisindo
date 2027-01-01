@@ -1,0 +1,60 @@
+{
+  "method": "Korelasi Pearson thumbnail RGB 32x32, maksimum antara gambar asli dan cerminnya; rotasi tidak dicari",
+  "raw_images": 12120,
+  "md5_duplicates": 1514,
+  "md5_unique": 10606,
+  "unique_by_filename_prefix": {
+    "lainnya": 2021,
+    "augmented_image": 1702,
+    "flip": 3061,
+    "rotate": 3822
+  },
+  "flip_files": 3061,
+  "flip_files_mirroring_another_file_gt_0.99": 0.9964,
+  "images_with_partner": {
+    "0.95": 0.8022,
+    "0.98": 0.7109,
+    "0.99": 0.6625
+  },
+  "partner_pair_same_label": {
+    "0.95": 0.9944,
+    "0.98": 0.9988,
+    "0.99": 1.0
+  },
+  "visual_groups_at_0.98": 4751,
+  "dataset_81_2_images": 650,
+  "dataset_81_2_with_partner_in_81_1_gt_0.99": 285,
+  "simulated_splits": [
+    {
+      "test_with_train_partner_gt_0.95": 0.7253,
+      "test_with_train_partner_gt_0.98": 0.6336,
+      "test_with_train_partner_gt_0.99": 0.5877,
+      "nearest_neighbour_accuracy_32x32": 0.9158
+    },
+    {
+      "test_with_train_partner_gt_0.95": 0.7316,
+      "test_with_train_partner_gt_0.98": 0.6398,
+      "test_with_train_partner_gt_0.99": 0.5902,
+      "nearest_neighbour_accuracy_32x32": 0.9158
+    },
+    {
+      "test_with_train_partner_gt_0.95": 0.7348,
+      "test_with_train_partner_gt_0.98": 0.6323,
+      "test_with_train_partner_gt_0.99": 0.5776,
+      "nearest_neighbour_accuracy_32x32": 0.912
+    },
+    {
+      "test_with_train_partner_gt_0.95": 0.7392,
+      "test_with_train_partner_gt_0.98": 0.6373,
+      "test_with_train_partner_gt_0.99": 0.5927,
+      "nearest_neighbour_accuracy_32x32": 0.9252
+    },
+    {
+      "test_with_train_partner_gt_0.95": 0.726,
+      "test_with_train_partner_gt_0.98": 0.6229,
+      "test_with_train_partner_gt_0.99": 0.577,
+      "nearest_neighbour_accuracy_32x32": 0.9107
+    }
+  ],
+  "note": "Split simulasi, bukan split asli notebook (daftar file per split tidak diekspor)."
+}

@@ -44,3 +44,16 @@
   1. Aktifkan **Center ROI Crop** dan dekatkan kedua tangan agar memenuhi kotak hijau putus-putus.
   2. Gunakan latar belakang polos dan pencahayaan depan yang merata.
   3. Naikkan slider **Confidence Floor** ke `75%–85%` dan tahan gestur ~1 detik sampai *Temporal Stability Lock* penuh (`4 / 4 votes`).
+
+## 7. Checksum `[MISMATCH]` pada File JSON/CSV Setelah Clone
+- **Penyebab:** `core.autocrlf=true` mengubah LF menjadi CRLF pada 18 file teks.
+- **Solusi:** `git clone -c core.autocrlf=false https://github.com/MENSTRUE/signlite-bisindo.git`, lalu ulangi pemeriksaan.
+
+## 8. Perubahan di `.env` Tidak Berpengaruh
+- **Penyebab:** Backend tidak memuat `.env` otomatis.
+- **Solusi:** `uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --env-file .env`
+- **Verifikasi:** `python -c "import backend.app.core.config as c; print(c.CORS_ORIGINS)"` tanpa environment menampilkan `['*']`; itu perilaku bawaan.
+
+## 9. Transkrip Berisi Huruf Berulang (`AADDD`)
+- **Penyebab:** Huruf yang ditahan terkunci lagi setelah *cooldown*.
+- **Solusi Sementara:** Turunkan tangan setelah huruf terkunci, atau naikkan *Letter Lock Cooldown*.

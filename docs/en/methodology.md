@@ -2,20 +2,20 @@
 
 ## 1. End-to-End Experimental Pipeline
 1. **Source Audit & Semantic Filtering:** Inspect all 4 upstream folders and isolate two-hand BISINDO from one-hand SIBI.
-2. **Integrity Verification & MD5 Deduplication:** Validate every image with `PIL.Image.verify()` and drop exact byte-level duplicates before splitting.
+2. **Integrity Verification & MD5 Deduplication:** Validate every image with `PIL.Image.verify()` and drop byte-level duplicates. This step does not catch flipped/rotated versions; see [`limitations.md`](limitations.md).
 3. **Stratified 70/15/15 Split:** Preserve class balance across all 26 letters (`7,424 train / 1,591 val / 1,591 test`, `SEED = 42`, `assert cross_split_md5_overlap == 0`).
 4. **Multi-Family Benchmarking:** Evaluate majority baseline, classical CV, from-scratch CNN, and pretrained transfer-learning backbones on the identical validation split.
 5. **Champion Lock & Single Held-Out Evaluation:** Lock the champion strictly on Validation Macro-F1, then run one final held-out test evaluation with 95% bootstrap confidence intervals.
 6. **ONNX CPU Export & Policy Separation:** Export to Opset 17, verify PyTorch numerical parity (`< 1e-4`), and decouple deterministic temporal smoothing into `models/gesture_policy.json`.
 
-## 2. Chirality-Safe Preprocessing & Augmentation
+## 2. Preprocessing & Augmentation
 - **EXIF Normalization:** `ImageOps.exif_transpose(im).convert("RGB")` prevents rotated mobile captures from corrupting orientation.
 - **Resize & Normalization:** Bilinear resize to `224x224` followed by ImageNet normalization (`mean = [0.485, 0.456, 0.406]`, `std = [0.229, 0.224, 0.225]`).
 - **Training Augmentations:**
   - `RandomResizedCrop(224, scale=(0.78, 1.0), ratio=(0.85, 1.15))`
   - `RandomRotation(degrees=12)`
   - `ColorJitter(brightness=0.25, contrast=0.25, saturation=0.20, hue=0.04)`
-- **Critical Design Constraint — No `RandomHorizontalFlip`:** Two-hand BISINDO signs rely on asymmetric dominant-hand placement. Horizontal flipping alters gesture chirality and is strictly disabled during both training and live inference (`mirror_model_input: false`).
+- **No `RandomHorizontalFlip`, but the Source Data Is Already Mirrored:** The notebook disables flipping because dominant-hand placement was considered meaningful. The 2 January 2027 audit found 3,061 unique `flip*` files in `dataset_81_1`, 99.64% of them mirrors of another file, so the assumption is **not actually enforced** in the training data. Webcam inference still does not mirror its input (`mirror_model_input: false`).
 
 ## 3. Model Architecture & Training Objective
 - **Loss Function:** Inverse-frequency class-weighted Cross-Entropy (`N / (26 * count_c)`) with `label_smoothing = 0.05`.

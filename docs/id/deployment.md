@@ -5,6 +5,8 @@
 - **Produksi Cloud / Publik:** **Belum Siap Penuh** — memerlukan reverse proxy HTTPS, pembatasan `CORS_ORIGINS`, rate limiting, dan pengemasan Docker (direncanakan).
 
 ## 2. Variabel Lingkungan (`.env.example`)
+> **Backend tidak memuat `.env` otomatis.** Hanya `CORS_ORIGINS` dan `ONNX_INTRA_OP_THREADS` yang dibaca kode (`backend/app/core/config.py`), dan nilainya harus datang dari environment atau `uvicorn --env-file .env`. Tanpa itu, CORS menjadi `*`. `API_HOST`, `API_PORT`, `DEFAULT_CONFIDENCE_FLOOR`, dan `DEFAULT_ROI_RATIO` **belum dipakai kode**. Kolom *Default* di bawah adalah isi `.env.example`.
+
 | Variabel | Default | Fungsi |
 | :--- | :--- | :--- |
 | `API_HOST` | `127.0.0.1` | Host bind Uvicorn (`0.0.0.0` di dalam kontainer/VM belakang proxy) |
@@ -23,7 +25,7 @@ Set-Location ..
 
 # 2. Jalankan backend produksi (Windows/Linux)
 .\.venv\Scripts\Activate.ps1
-uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --workers 2
+uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --workers 2 --env-file .env
 ```
 *(Catatan: Jika memakai banyak worker, setiap worker memuat sesi ONNX `5,9 MB` sendiri — sangat ringan, namun WebSocket tetap sticky pada worker yang menerima koneksi.)*
 
@@ -37,5 +39,7 @@ Browser modern memblokir akses kamera (`navigator.mediaDevices.getUserMedia`) pa
 ## 5. Readiness Checklist Sebelum Go-Live Publik
 - [ ] Atur `CORS_ORIGINS` spesifik ke domain produksi (bukan `*`).
 - [ ] Batasi ukuran maksimum upload di reverse proxy (mis. `client_max_body_size 25M` untuk video).
+- [ ] Tambahkan autentikasi dan *rate limiting*.
+- [ ] Evaluasi ulang model dengan *group split* dan data eksternal.
 - [ ] Tambahkan pengujian otomatis WebSocket & Video upload.
 - [ ] Tambahkan tahap deteksi tangan otomatis untuk mengatasi *domain shift* webcam.
