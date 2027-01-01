@@ -1,12 +1,13 @@
 import React, { useState } from 'react'
-import { VolumeIcon } from './Icons'
+import { VolumeIcon } from '../components/Icons'
+import { analyzeVideoFile } from '../services/apiClient'
 import type { VideoAnalysis } from '../types/api'
 
 interface Props {
   speak: (text: string, force?: boolean) => void
 }
 
-export const VideoAnalyzer: React.FC<Props> = ({ speak }) => {
+export const VideoAnalyzerPage: React.FC<Props> = ({ speak }) => {
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [sampleFps, setSampleFps] = useState<number>(3.0)
   const [confFloor, setConfFloor] = useState<number>(0.65)
@@ -19,18 +20,11 @@ export const VideoAnalyzer: React.FC<Props> = ({ speak }) => {
     setErrorMsg(null)
     setLoading(true)
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      const url = '/api/predict/video?sample_fps=' + sampleFps + '&conf_floor=' + confFloor
-      const res = await fetch(url, { method: 'POST', body: fd })
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}))
-        setErrorMsg(body.detail || 'Video decoding failed.')
-        return
-      }
-      const data: VideoAnalysis = await res.json()
+      const data = await analyzeVideoFile(file, sampleFps, confFloor)
       setResult(data)
       if (data.transcript) speak(data.transcript)
+    } catch (err) {
+      setErrorMsg(String(err))
     } finally {
       setLoading(false)
     }
@@ -79,17 +73,11 @@ export const VideoAnalyzer: React.FC<Props> = ({ speak }) => {
 
         <div className="sliders-row">
           <div className="slider-box">
-            <div className="slider-head">
-              <span>Sampling Rate</span>
-              <span className="mono">{sampleFps.toFixed(1)} FPS</span>
-            </div>
+            <div className="slider-head"><span>Sampling Rate</span><span className="mono">{sampleFps.toFixed(1)} FPS</span></div>
             <input type="range" min={1} max={6} step={0.5} value={sampleFps} onChange={(e) => setSampleFps(parseFloat(e.target.value))} />
           </div>
           <div className="slider-box">
-            <div className="slider-head">
-              <span>Confidence Floor</span>
-              <span className="mono">{Math.round(confFloor * 100)}%</span>
-            </div>
+            <div className="slider-head"><span>Confidence Floor</span><span className="mono">{Math.round(confFloor * 100)}%</span></div>
             <input type="range" min={0.4} max={0.95} step={0.05} value={confFloor} onChange={(e) => setConfFloor(parseFloat(e.target.value))} />
           </div>
         </div>
@@ -97,7 +85,7 @@ export const VideoAnalyzer: React.FC<Props> = ({ speak }) => {
 
       <div className="glass-card">
         <div className="card-head">
-          <h3>Smoothed Transcript & Frame Timeline</h3>
+          <h3>Smoothed Transcript &amp; Frame Timeline</h3>
           <span className="mono muted">{result ? result.frames_analyzed + ' frames · ' + result.avg_latency_ms + ' ms avg' : 'No clip yet'}</span>
         </div>
 
@@ -113,9 +101,7 @@ export const VideoAnalyzer: React.FC<Props> = ({ speak }) => {
             <div key={idx} className="timeline-row">
               <span className="mono muted">{row.time_sec.toFixed(2)}s</span>
               <span className="timeline-badge">{row.label}</span>
-              <div className="bar-track" style={{ flex: 1 }}>
-                <div className="bar-fill" style={{ width: Math.min(100, row.confidence * 100) + '%' }} />
-              </div>
+              <div className="bar-track" style={{ flex: 1 }}><div className="bar-fill" style={{ width: Math.min(100, row.confidence * 100) + '%' }} /></div>
               <span className="mono">{(row.confidence * 100).toFixed(1)}%</span>
             </div>
           ))}

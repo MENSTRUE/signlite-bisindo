@@ -4,10 +4,10 @@ import io
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from backend.main import app
+from backend.app.main import app
 
 
-def test_health_and_metadata() -> None:
+def test_health_metadata_and_reports() -> None:
     with TestClient(app) as client:
         r = client.get("/api/health")
         assert r.status_code == 200
@@ -17,15 +17,14 @@ def test_health_and_metadata() -> None:
 
         m = client.get("/api/metadata")
         assert m.status_code == 200
-        mbody = m.json()
-        assert len(mbody["samples"]) >= 1
+        assert len(m.json()["samples"]) >= 1
 
         rep = client.get("/api/reports")
         assert rep.status_code == 200
-        assert "validation_comparison" in rep.json()
+        assert len(rep.json()["validation_comparison"]) >= 1
 
 
-def test_predict_sample_and_synthetic_image() -> None:
+def test_predict_sample_and_image_upload() -> None:
     with TestClient(app) as client:
         meta = client.get("/api/metadata").json()
         sample_id = meta["samples"][0]["id"]

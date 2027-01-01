@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/icons.tsx","./src/hooks/usespeech.ts","./src/pages/auditdashboardpage.tsx","./src/pages/imageinspectorpage.tsx","./src/pages/videoanalyzerpage.tsx","./src/pages/webcamstudiopage.tsx","./src/services/apiclient.ts","./src/types/api.ts"],"version":"5.9.3"}

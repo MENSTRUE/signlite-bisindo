@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { VolumeIcon } from './Icons'
+import { VolumeIcon } from '../components/Icons'
+import { predictImageFile, predictSampleById } from '../services/apiClient'
 import type { Prediction, SampleItem } from '../types/api'
 
 interface Props {
@@ -7,26 +8,25 @@ interface Props {
   speakLetter: (letter: string, force?: boolean) => void
 }
 
-export const ImageInspector: React.FC<Props> = ({ samples, speakLetter }) => {
+export const ImageInspectorPage: React.FC<Props> = ({ samples, speakLetter }) => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [pred, setPred] = useState<Prediction | null>(null)
   const [loading, setLoading] = useState(false)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [roiCrop, setRoiCrop] = useState(false)
   const [activeSampleId, setActiveSampleId] = useState<string | null>(null)
 
   const runImageFile = async (file: File) => {
     setPreviewUrl(URL.createObjectURL(file))
     setActiveSampleId(null)
+    setErrorMsg(null)
     setLoading(true)
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      const res = await fetch('/api/predict/image?roi_crop=' + String(roiCrop), { method: 'POST', body: fd })
-      if (res.ok) {
-        const data: Prediction = await res.json()
-        setPred(data)
-        speakLetter(data.predicted_label)
-      }
+      const data = await predictImageFile(file, roiCrop)
+      setPred(data)
+      speakLetter(data.predicted_label)
+    } catch (err) {
+      setErrorMsg(String(err))
     } finally {
       setLoading(false)
     }
@@ -35,14 +35,14 @@ export const ImageInspector: React.FC<Props> = ({ samples, speakLetter }) => {
   const runSample = async (s: SampleItem) => {
     setPreviewUrl(s.image_url)
     setActiveSampleId(s.id)
+    setErrorMsg(null)
     setLoading(true)
     try {
-      const res = await fetch('/api/predict/sample/' + s.id)
-      if (res.ok) {
-        const data: Prediction = await res.json()
-        setPred(data)
-        speakLetter(data.predicted_label)
-      }
+      const data = await predictSampleById(s.id)
+      setPred(data)
+      speakLetter(data.predicted_label)
+    } catch (err) {
+      setErrorMsg(String(err))
     } finally {
       setLoading(false)
     }
@@ -55,7 +55,7 @@ export const ImageInspector: React.FC<Props> = ({ samples, speakLetter }) => {
       <div className="glass-card">
         <div className="card-head">
           <div>
-            <h3>Image Upload & Held-Out Test Gallery</h3>
+            <h3>Image Upload &amp; Held-Out Test Gallery</h3>
             <p className="sub">Drop any BISINDO hand sign photo or verify zero-leakage held-out test samples</p>
           </div>
           <label className="check-pill">
@@ -92,9 +92,9 @@ export const ImageInspector: React.FC<Props> = ({ samples, speakLetter }) => {
           )}
         </label>
 
-        <div className="section-mini-title" style={{ marginTop: 18 }}>
-          Held-Out Test Set Samples (1-Click Verification)
-        </div>
+        {errorMsg && <div className="error-banner">{errorMsg}</div>}
+
+        <div className="section-mini-title" style={{ marginTop: 18 }}>Held-Out Test Set Samples (1-Click Verification)</div>
         <div className="sample-gallery">
           {samples.map((s) => (
             <button
@@ -104,10 +104,7 @@ export const ImageInspector: React.FC<Props> = ({ samples, speakLetter }) => {
               onClick={() => runSample(s)}
             >
               <img src={s.image_url} alt={'Sign ' + s.true_label} />
-              <div className="sample-caption">
-                <span>{s.id}</span>
-                <b>{s.true_label}</b>
-              </div>
+              <div className="sample-caption"><span>{s.id}</span><b>{s.true_label}</b></div>
             </button>
           ))}
         </div>
@@ -126,18 +123,9 @@ export const ImageInspector: React.FC<Props> = ({ samples, speakLetter }) => {
         <div className="hero-pred">
           <div className="hero-char">{loading ? '...' : pred ? pred.predicted_label : '—'}</div>
           <div className="hero-meta">
-            <div className="metric-pair">
-              <span>Confidence</span>
-              <b className="emerald">{pred ? (pred.confidence * 100).toFixed(2) + '%' : '—'}</b>
-            </div>
-            <div className="metric-pair">
-              <span>Ground Truth</span>
-              <b className="mono">{pred?.true_label ?? 'Custom Upload'}</b>
-            </div>
-            <div className="metric-pair">
-              <span>CPU Latency</span>
-              <b className="mono">{pred ? pred.latency_ms + ' ms' : '—'}</b>
-            </div>
+            <div className="metric-pair"><span>Confidence</span><b className="emerald">{pred ? (pred.confidence * 100).toFixed(2) + '%' : '—'}</b></div>
+            <div className="metric-pair"><span>Ground Truth</span><b className="mono">{pred?.true_label ?? 'Custom Upload'}</b></div>
+            <div className="metric-pair"><span>CPU Latency</span><b className="mono">{pred ? pred.latency_ms + ' ms' : '—'}</b></div>
           </div>
         </div>
 
@@ -152,13 +140,8 @@ export const ImageInspector: React.FC<Props> = ({ samples, speakLetter }) => {
         <div className="section-mini-title">Top-5 Confidence Distribution</div>
         {(pred?.top_k || []).map((item, idx) => (
           <div key={item.label} className="bar-row">
-            <div className="bar-head">
-              <span>{idx === 0 ? '★ ' : ''}Huruf {item.label}</span>
-              <span className="mono">{(item.confidence * 100).toFixed(2)}%</span>
-            </div>
-            <div className="bar-track">
-              <div className="bar-fill" style={{ width: Math.min(100, item.confidence * 100) + '%' }} />
-            </div>
+            <div className="bar-head"><span>{idx === 0 ? '★ ' : ''}Huruf {item.label}</span><span className="mono">{(item.confidence * 100).toFixed(2)}%</span></div>
+            <div className="bar-track"><div className="bar-fill" style={{ width: Math.min(100, item.confidence * 100) + '%' }} /></div>
           </div>
         ))}
       </div>

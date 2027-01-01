@@ -1,13 +1,21 @@
+# Python & Virtual Environments
 .venv/
 .venv_dl/
 __pycache__/
 *.pyc
 .pytest_cache/
+.env
+
+# Large PyTorch Training Checkpoints (deploy verified ONNX CPU artifact instead)
 models/*.pt
 *.pth
+
+# Frontend Node & Build Outputs
 frontend/node_modules/
 frontend/dist/
+
+# OS, Archives & Temporary Files
 .DS_Store
 Thumbs.db
 *.zip
-_upgrade_day81_pro.py
+migrate_day81_standard.py

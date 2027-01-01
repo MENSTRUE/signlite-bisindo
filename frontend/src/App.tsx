@@ -1,10 +1,11 @@
-﻿import React, { useEffect, useState } from 'react'
-import { AuditDashboard } from './components/AuditDashboard'
+import React, { useEffect, useState } from 'react'
 import { CameraIcon, FilmIcon, ImageIcon, ShieldCheckIcon } from './components/Icons'
-import { ImageInspector } from './components/ImageInspector'
-import { VideoAnalyzer } from './components/VideoAnalyzer'
-import { WebcamStudio } from './components/WebcamStudio'
 import { useSpeech } from './hooks/useSpeech'
+import { AuditDashboardPage } from './pages/AuditDashboardPage'
+import { ImageInspectorPage } from './pages/ImageInspectorPage'
+import { VideoAnalyzerPage } from './pages/VideoAnalyzerPage'
+import { WebcamStudioPage } from './pages/WebcamStudioPage'
+import { fetchHealth, fetchMetadata, fetchReports } from './services/apiClient'
 import type { HealthInfo, MetadataPayload, ReportsPayload } from './types/api'
 
 type TabKey = 'webcam' | 'image' | 'video' | 'audit'
@@ -17,9 +18,9 @@ export default function App() {
   const speech = useSpeech()
 
   useEffect(() => {
-    fetch('/api/health').then((r) => (r.ok ? r.json() : null)).then(setHealth).catch(() => setHealth(null))
-    fetch('/api/metadata').then((r) => (r.ok ? r.json() : null)).then(setMeta).catch(() => setMeta(null))
-    fetch('/api/reports').then((r) => (r.ok ? r.json() : null)).then(setReports).catch(() => setReports(null))
+    fetchHealth().then(setHealth).catch(() => setHealth(null))
+    fetchMetadata().then(setMeta).catch(() => setMeta(null))
+    fetchReports().then(setReports).catch(() => setReports(null))
   }, [])
 
   const tm = meta?.metadata?.test_metrics
@@ -77,18 +78,18 @@ export default function App() {
             <CameraIcon size={16} /> Live Webcam
           </button>
           <button className={'nav-tab ' + (tab === 'image' ? 'active' : '')} onClick={() => setTab('image')}>
-            <ImageIcon size={16} /> Image & Held-Out Samples
+            <ImageIcon size={16} /> Image &amp; Held-Out Samples
           </button>
           <button className={'nav-tab ' + (tab === 'video' ? 'active' : '')} onClick={() => setTab('video')}>
             <FilmIcon size={16} /> Video Decoder
           </button>
           <button className={'nav-tab ' + (tab === 'audit' ? 'active' : '')} onClick={() => setTab('audit')}>
-            <ShieldCheckIcon size={16} /> Model & Data Audit
+            <ShieldCheckIcon size={16} /> Model &amp; Data Audit
           </button>
         </nav>
 
         {tab === 'webcam' && (
-          <WebcamStudio
+          <WebcamStudioPage
             meta={meta}
             ttsEnabled={speech.enabled}
             setTtsEnabled={speech.setEnabled}
@@ -98,12 +99,12 @@ export default function App() {
             speakLetter={speech.speakLetter}
           />
         )}
-        {tab === 'image' && <ImageInspector samples={meta?.samples || []} speakLetter={speech.speakLetter} />}
-        {tab === 'video' && <VideoAnalyzer speak={speech.speak} />}
-        {tab === 'audit' && <AuditDashboard meta={meta} reports={reports} />}
+        {tab === 'image' && <ImageInspectorPage samples={meta?.samples || []} speakLetter={speech.speakLetter} />}
+        {tab === 'video' && <VideoAnalyzerPage speak={speech.speak} />}
+        {tab === 'audit' && <AuditDashboardPage meta={meta} reports={reports} />}
 
         <footer className="disclaimer-box">
-          <b>Scientific Transparency & Generalization Note:</b> Primary BISINDO datasets contain sequential frames captured under consistent lighting and backgrounds. Although 1,514 exact MD5 duplicates were removed (0 cross-split overlap) and 4,195 one-hand SIBI images were strictly excluded, live webcam performance across new rooms works best with hands centered in the ROI frame and temporal majority smoothing enabled.
+          <b>Scientific Transparency &amp; Generalization Note:</b> Primary BISINDO datasets contain sequential frames captured under consistent lighting and backgrounds. Although 1,514 exact MD5 duplicates were removed (0 cross-split overlap) and 4,195 one-hand SIBI images were strictly excluded, live webcam performance across new rooms works best with hands centered in the ROI frame and temporal majority smoothing enabled.
         </footer>
       </main>
     </div>

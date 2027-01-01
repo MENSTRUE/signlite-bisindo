@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { CopyIcon, DownloadIcon, VolumeIcon } from './Icons'
+import { CopyIcon, DownloadIcon, VolumeIcon } from '../components/Icons'
+import { buildLiveWsUrl, predictFrameBase64 } from '../services/apiClient'
 import type { MetadataPayload, Prediction, SmoothingState } from '../types/api'
 import type { SpeechLang } from '../hooks/useSpeech'
 
@@ -15,7 +16,7 @@ interface Props {
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 
-export const WebcamStudio: React.FC<Props> = ({
+export const WebcamStudioPage: React.FC<Props> = ({
   meta,
   ttsEnabled,
   setTtsEnabled,
@@ -38,12 +39,8 @@ export const WebcamStudio: React.FC<Props> = ({
 
   const [roiCrop, setRoiCrop] = useState(true)
   const [mirrorDisplay, setMirrorDisplay] = useState(true)
-  const [confFloor, setConfFloor] = useState<number>(
-    meta?.policy?.temporal_smoothing?.confidence_floor ?? 0.65,
-  )
-  const [cooldownMs, setCooldownMs] = useState<number>(
-    meta?.policy?.temporal_smoothing?.append_letter_cooldown_ms ?? 1200,
-  )
+  const [confFloor, setConfFloor] = useState<number>(meta?.policy?.temporal_smoothing?.confidence_floor ?? 0.65)
+  const [cooldownMs, setCooldownMs] = useState<number>(meta?.policy?.temporal_smoothing?.append_letter_cooldown_ms ?? 1200)
 
   const [pred, setPred] = useState<Prediction | null>(null)
   const [smooth, setSmooth] = useState<SmoothingState | null>(null)
@@ -63,18 +60,9 @@ export const WebcamStudio: React.FC<Props> = ({
   useEffect(() => { speakLetterRef.current = speakLetter }, [speakLetter])
 
   const stopAll = () => {
-    if (timerRef.current !== null) {
-      window.clearInterval(timerRef.current)
-      timerRef.current = null
-    }
-    if (wsRef.current) {
-      wsRef.current.close()
-      wsRef.current = null
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((t) => t.stop())
-      streamRef.current = null
-    }
+    if (timerRef.current !== null) { window.clearInterval(timerRef.current); timerRef.current = null }
+    if (wsRef.current) { wsRef.current.close(); wsRef.current = null }
+    if (streamRef.current) { streamRef.current.getTracks().forEach((t) => t.stop()); streamRef.current = null }
     inFlightRef.current = false
     setCamActive(false)
     setTransport('IDLE')
@@ -109,16 +97,11 @@ export const WebcamStudio: React.FC<Props> = ({
       }
       setCamActive(true)
 
-      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-      const wsUrl = proto + '//' + window.location.host + '/ws/live'
       let wsReady = false
-      const ws = new WebSocket(wsUrl)
+      const ws = new WebSocket(buildLiveWsUrl())
       wsRef.current = ws
 
-      ws.onopen = () => {
-        wsReady = true
-        setTransport('WS LIVE')
-      }
+      ws.onopen = () => { wsReady = true; setTransport('WS LIVE') }
       ws.onmessage = (ev) => {
         inFlightRef.current = false
         const rtt = Math.max(1, Math.round(performance.now() - sentAtRef.current))
@@ -136,16 +119,11 @@ export const WebcamStudio: React.FC<Props> = ({
             }
           }
         } catch {
-          // ignore malformed frames
+          // ignore
         }
       }
-      ws.onerror = () => {
-        wsReady = false
-        setTransport('HTTP FALLBACK')
-      }
-      ws.onclose = () => {
-        wsReady = false
-      }
+      ws.onerror = () => { wsReady = false; setTransport('HTTP FALLBACK') }
+      ws.onclose = () => { wsReady = false }
 
       timerRef.current = window.setInterval(async () => {
         if (inFlightRef.current) return
@@ -155,27 +133,18 @@ export const WebcamStudio: React.FC<Props> = ({
         sentAtRef.current = performance.now()
 
         if (wsReady && ws.readyState === WebSocket.OPEN) {
-          ws.send(
-            JSON.stringify({
-              image_base64: b64,
-              roi_crop: roiRef.current,
-              conf_floor: confRef.current,
-              cooldown_ms: coolRef.current,
-            }),
-          )
+          ws.send(JSON.stringify({
+            image_base64: b64,
+            roi_crop: roiRef.current,
+            conf_floor: confRef.current,
+            cooldown_ms: coolRef.current,
+          }))
         } else {
           setTransport('HTTP FALLBACK')
           try {
-            const res = await fetch('/api/predict/frame', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ image_base64: b64, roi_crop: roiRef.current }),
-            })
-            if (res.ok) {
-              const data: Prediction = await res.json()
-              setPred(data)
-              setRttMs(Math.round(performance.now() - sentAtRef.current))
-            }
+            const data = await predictFrameBase64(b64, roiRef.current)
+            setPred(data)
+            setRttMs(Math.round(performance.now() - sentAtRef.current))
           } finally {
             inFlightRef.current = false
           }
@@ -292,14 +261,9 @@ export const WebcamStudio: React.FC<Props> = ({
         <div className="alphabet-section">
           <div className="section-mini-title">26-Class BISINDO Live Activation Matrix</div>
           <div className="alphabet-grid">
-            {ALPHABET.map((ch) => {
-              const active = pred?.predicted_label === ch
-              return (
-                <div key={ch} className={'alpha-tile ' + (active ? 'active' : '')}>
-                  {ch}
-                </div>
-              )
-            })}
+            {ALPHABET.map((ch) => (
+              <div key={ch} className={'alpha-tile ' + (pred?.predicted_label === ch ? 'active' : '')}>{ch}</div>
+            ))}
           </div>
         </div>
       </div>
@@ -314,18 +278,9 @@ export const WebcamStudio: React.FC<Props> = ({
           <div className="hero-pred">
             <div className="hero-char">{pred ? pred.predicted_label : '—'}</div>
             <div className="hero-meta">
-              <div className="metric-pair">
-                <span>Confidence</span>
-                <b className="emerald">{pred ? (pred.confidence * 100).toFixed(2) + '%' : '—'}</b>
-              </div>
-              <div className="metric-pair">
-                <span>Top-1/2 Margin</span>
-                <b className="mono">{pred ? (pred.margin * 100).toFixed(1) + '%' : '—'}</b>
-              </div>
-              <div className="metric-pair">
-                <span>Uncertainty (H)</span>
-                <b className="mono">{pred ? pred.entropy.toFixed(3) : '—'}</b>
-              </div>
+              <div className="metric-pair"><span>Confidence</span><b className="emerald">{pred ? (pred.confidence * 100).toFixed(2) + '%' : '—'}</b></div>
+              <div className="metric-pair"><span>Top-1/2 Margin</span><b className="mono">{pred ? (pred.margin * 100).toFixed(1) + '%' : '—'}</b></div>
+              <div className="metric-pair"><span>Uncertainty (H)</span><b className="mono">{pred ? pred.entropy.toFixed(3) : '—'}</b></div>
             </div>
           </div>
 
@@ -342,27 +297,20 @@ export const WebcamStudio: React.FC<Props> = ({
           <div className="section-mini-title" style={{ marginTop: 16 }}>Top-5 Class Probabilities</div>
           {(pred?.top_k || []).map((item, idx) => (
             <div key={item.label} className="bar-row">
-              <div className="bar-head">
-                <span>{idx === 0 ? '★ ' : ''}Huruf {item.label}</span>
-                <span className="mono">{(item.confidence * 100).toFixed(2)}%</span>
-              </div>
-              <div className="bar-track">
-                <div className="bar-fill" style={{ width: Math.min(100, item.confidence * 100) + '%' }} />
-              </div>
+              <div className="bar-head"><span>{idx === 0 ? '★ ' : ''}Huruf {item.label}</span><span className="mono">{(item.confidence * 100).toFixed(2)}%</span></div>
+              <div className="bar-track"><div className="bar-fill" style={{ width: Math.min(100, item.confidence * 100) + '%' }} /></div>
             </div>
           ))}
         </div>
 
         <div className="glass-card">
           <div className="card-head">
-            <h3>Spelled Transcript & TTS</h3>
+            <h3>Spelled Transcript &amp; TTS</h3>
             <span className="mono muted">{transcript.length} chars</span>
           </div>
           <div className="transcript-display">{transcript || 'Hold a BISINDO letter steady to append...'}</div>
           <div className="toolbar">
-            <button className="btn btn-primary" onClick={() => speak(transcript, true)}>
-              <VolumeIcon size={15} /> Speak
-            </button>
+            <button className="btn btn-primary" onClick={() => speak(transcript, true)}><VolumeIcon size={15} /> Speak</button>
             <button className="btn" onClick={() => setTranscript((p) => p + ' ')}>Space</button>
             <button className="btn" onClick={() => setTranscript((p) => p.slice(0, -1))}>Backspace</button>
             <button className="btn" onClick={handleCopy}><CopyIcon size={14} /> {copied ? 'Copied' : 'Copy'}</button>

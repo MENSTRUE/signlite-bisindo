@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from pathlib import Path
 from typing import Any
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
+ROOT_DIR = Path(__file__).resolve().parents[3]
 MODELS_DIR = ROOT_DIR / "models"
 REPORTS_DIR = ROOT_DIR / "reports"
 PLOTS_DIR = ROOT_DIR / "assets" / "plots"
@@ -15,6 +16,13 @@ ONNX_PATH = MODELS_DIR / "signlite_bisindo.onnx"
 META_PATH = MODELS_DIR / "model_metadata.json"
 POLICY_PATH = MODELS_DIR / "gesture_policy.json"
 SAMPLES_JSON = MODELS_DIR / "sample_signs.json"
+
+CORS_ORIGINS = [
+    o.strip()
+    for o in os.getenv("CORS_ORIGINS", "*").split(",")
+    if o.strip()
+]
+ONNX_INTRA_OP_THREADS = int(os.getenv("ONNX_INTRA_OP_THREADS", "4"))
 
 
 def load_json(path: Path, default: Any) -> Any:
@@ -46,22 +54,3 @@ def load_csv_rows(path: Path) -> list[dict[str, Any]]:
                         parsed[k] = v
             rows.append(parsed)
     return rows
-
-
-def load_all_reports() -> dict[str, Any]:
-    plots = []
-    if PLOTS_DIR.exists():
-        for p in sorted(PLOTS_DIR.glob("*.png")):
-            plots.append({"name": p.stem.replace("_", " ").title(), "file": p.name, "url": f"/plots/{p.name}"})
-    return {
-        "leakage_audit": load_json(REPORTS_DIR / "leakage_audit.json", {}),
-        "dataset_audit": load_json(REPORTS_DIR / "dataset_audit.json", {}),
-        "auxiliary_sources": load_json(REPORTS_DIR / "auxiliary_sources_audit.json", {}),
-        "validation_selection": load_json(REPORTS_DIR / "validation_selection.json", {}),
-        "test_metrics": load_json(REPORTS_DIR / "test_metrics.json", {}),
-        "onnx_validation": load_json(REPORTS_DIR / "onnx_validation.json", {}),
-        "validation_comparison": load_csv_rows(REPORTS_DIR / "validation_comparison.csv"),
-        "per_class_metrics": load_csv_rows(REPORTS_DIR / "test_per_class_metrics.csv"),
-        "top_errors": load_csv_rows(REPORTS_DIR / "test_errors_top.csv"),
-        "plots": plots,
-    }

@@ -6,7 +6,7 @@ interface Props {
   reports: ReportsPayload | null
 }
 
-export const AuditDashboard: React.FC<Props> = ({ meta, reports }) => {
+export const AuditDashboardPage: React.FC<Props> = ({ meta, reports }) => {
   const la = meta?.leakage_audit
   const ov = meta?.metadata?.onnx_validation
   const champ = meta?.metadata?.champion_model ?? 'mobilenet_v3_small'
@@ -75,13 +75,8 @@ export const AuditDashboard: React.FC<Props> = ({ meta, reports }) => {
           <div className="per-class-grid">
             {(reports?.per_class_metrics || []).map((c) => (
               <div key={c.class} className="cls-pill">
-                <div className="cls-pill-top">
-                  <b>{c.class}</b>
-                  <span className="mono">{(c.f1 * 100).toFixed(1)}%</span>
-                </div>
-                <div className="bar-track">
-                  <div className="bar-fill emerald-grad" style={{ width: (c.f1 * 100) + '%' }} />
-                </div>
+                <div className="cls-pill-top"><b>{c.class}</b><span className="mono">{(c.f1 * 100).toFixed(1)}%</span></div>
+                <div className="bar-track"><div className="bar-fill emerald-grad" style={{ width: (c.f1 * 100) + '%' }} /></div>
               </div>
             ))}
           </div>
@@ -115,11 +110,7 @@ export const AuditDashboard: React.FC<Props> = ({ meta, reports }) => {
                       {src.role.includes('primary') ? 'Primary Train/Val/Test' : 'Secondary Audited Only'}
                     </span>
                   </td>
-                  <td>
-                    <a href={src.url} target="_blank" rel="noreferrer" className="ext-link">
-                      Kaggle Source ↗
-                    </a>
-                  </td>
+                  <td><a href={src.url} target="_blank" rel="noreferrer" className="ext-link">Kaggle Source ↗</a></td>
                 </tr>
               ))}
             </tbody>
@@ -129,9 +120,7 @@ export const AuditDashboard: React.FC<Props> = ({ meta, reports }) => {
 
       {(reports?.plots || []).length > 0 && (
         <div className="glass-card">
-          <div className="card-head">
-            <h3>Generated Evaluation Plots</h3>
-          </div>
+          <div className="card-head"><h3>Generated Evaluation Plots</h3></div>
           <div className="plots-grid">
             {(reports?.plots || []).map((p) => (
               <a key={p.file} href={p.url} target="_blank" rel="noreferrer" className="plot-card">
